@@ -401,8 +401,22 @@ const today=()=>new Date().toISOString().slice(0,10);
 const fmtD=d=>new Date(d+"T12:00").toLocaleDateString("es-ES",{day:"numeric",month:"short"});
 const num=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:null};
 const fix=n=>(Math.round(n*10)/10).toLocaleString("es-ES");
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.sessions)S=Object.assign(blank(),j)}catch(e){}}
-function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.sessions)S=Object.assign(blank(),j)}catch(e){}prevK=items(S)}
+/* --- elementos con marca de tiempo para fusionar sin perder datos entre dispositivos --- */
+function items(X){const m={};(X.pool||[]).forEach(d=>m["p:"+d]=d);Object.entries(X.poolMin||{}).forEach(([d,v])=>m["pm:"+d+":"+v]=[d,v]);
+  (X.home||[]).forEach(d=>m["h:"+d]=d);(X.weights||[]).forEach(w=>m["w:"+w.date+":"+w.kg]=w);
+  const c={};(X.sessions||[]).forEach(x=>{const b=x.date+"|"+x.day;c[b]=(c[b]||0)+1;m["s:"+b+"|"+c[b]]=x});return m}
+let prevK=null;
+function track(){S.mt=S.mt||{};S.gone=S.gone||{};const now=Date.now(),cur=items(S);
+  if(prevK){for(const k in cur)if(!(k in prevK)){S.mt[k]=now;delete S.gone[k]}for(const k in prevK)if(!(k in cur)){S.gone[k]=now;delete S.mt[k]}}prevK=cur}
+function merge(A,B){const ia=items(A),ib=items(B),mt={},gone={},all={...ib,...ia};
+  for(const X of [A,B]){for(const[k,t]of Object.entries(X.mt||{}))mt[k]=Math.max(mt[k]||0,t);for(const[k,t]of Object.entries(X.gone||{}))gone[k]=Math.max(gone[k]||0,t)}
+  const N=(A.at||0)>=(B.at||0)?A:B,R=Object.assign(blank(),N,{pool:[],poolMin:{},home:[],weights:[],sessions:[],at:Math.max(A.at||0,B.at||0)});
+  const keep=Object.keys(all).filter(k=>(mt[k]||1)>(gone[k]||0)).sort((a,b)=>(mt[a]||0)-(mt[b]||0));const wd={},pm={};
+  for(const k of keep){const v=all[k];if(k[0]==="p"&&k[1]===":")R.pool.push(v);else if(k.startsWith("pm:"))pm[v[0]]=v[1];else if(k[0]==="h")R.home.push(v);else if(k[0]==="w")wd[v.date]=v;else if(k[0]==="s")R.sessions.push(v)}
+  R.pool=[...new Set(R.pool)].sort();R.home=[...new Set(R.home)].sort();R.poolMin=pm;R.weights=Object.values(wd).sort((a,b)=>a.date<b.date?-1:1);R.sessions.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  const lim=Date.now()-90*864e5;R.mt={};R.gone={};for(const k in mt)if(k in all&&keep.includes(k))R.mt[k]=mt[k];for(const k in gone)if(gone[k]>lim)R.gone[k]=gone[k];return R}
+function save(){track();S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   clearTimeout(saveT);saveT=setTimeout(push,700)}
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2200)}
 function draft(){if(!S.draft||S.draft.day!==day)S.draft={day,date:today(),sets:{}};return S.draft}
@@ -531,13 +545,15 @@ async function ws(msg){const tk=await token();return new Promise((ok,ko)=>{let w
 function syncMsg(t,btn){const el=$("sync");el.innerHTML=t+(btn?' · <button id="haLog" class="lnk">Conectar con Home Assistant</button>':"");if(btn)$("haLog").onclick=login}
 function login(){location.href=HA+"/auth/authorize?response_type=code&client_id="+encodeURIComponent(CID)+"&redirect_uri="+encodeURIComponent(RED)+"&state=gym"}
 function fail(e){if(e&&e.message==="login"){setAuth(null);syncMsg("Guardado solo en este móvil",true)}else syncMsg(pend?"Sin conexión: se subirá al volver":"Sin conexión con casa · datos en este móvil")}
-async function push(){if(!onHA)return;if(!auth){syncMsg("Guardado solo en este móvil",true);return}pend=true;if(busy)return;busy=true;
-  try{await ws({type:"frontend/set_user_data",key:UK,value:{json:JSON.stringify(S),at:S.at||Date.now()}});pend=false;syncMsg("Guardado online")}catch(e){fail(e)}busy=false}
-async function pull(){if(!onHA)return;if(!auth){syncMsg("Guardado solo en este móvil",true);return}
-  try{const r=await ws({type:"frontend/get_user_data",key:UK});const v=r&&r.value;
-    if(v&&v.json&&(v.at||0)>(S.at||0)&&!pend){const R=JSON.parse(v.json);S=Object.assign(blank(),R);S.at=v.at;fixDay();day=(S.draft&&S.draft.day)||S.next||"1";
-      try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderAll();syncMsg("Guardado online")}
-    else if(!v||!v.json||(S.at||0)>(v.at||0)||pend)await push();else syncMsg("Guardado online")}catch(e){fail(e)}}
+/* sincroniza: baja lo de Home Assistant, lo fusiona con lo de este móvil (sin perder nada) y sube el resultado */
+async function sync(){if(!onHA)return;if(!auth){syncMsg("Guardado solo en este móvil",true);return}pend=true;if(busy){again=true;return}busy=true;
+  try{do{again=false;const r=await ws({type:"frontend/get_user_data",key:UK});const v=r&&r.value;let R=null;try{R=v&&v.json?Object.assign(blank(),JSON.parse(v.json)):null}catch(e){}
+      const before=JSON.stringify(items(S))+S.next+JSON.stringify(S.draft);
+      if(R){if(!R.at)R.at=v.at||1;S=merge(S,R);fixDay();if(!S.draft||!PLAN[day])day=(S.draft&&S.draft.day)||S.next||"1";prevK=items(S);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+        if(before!==JSON.stringify(items(S))+S.next+JSON.stringify(S.draft))renderAll()}
+      const out=JSON.stringify(S);if(!v||v.json!==out)await ws({type:"frontend/set_user_data",key:UK,value:{json:out,at:S.at||Date.now()}})}while(again);
+    pend=false;syncMsg("Guardado online")}catch(e){fail(e)}busy=false}
+const push=sync,pull=sync;let again=false;
 (async()=>{if(!onHA)return;const q=new URLSearchParams(location.search),code=q.get("code");
   if(code){try{history.replaceState(null,"",location.pathname)}catch(e){}
     try{const t=await tokReq({grant_type:"authorization_code",code});setAuth({access:t.access_token,exp:Date.now()+t.expires_in*1000,refresh:t.refresh_token})}catch(e){}}
