@@ -78,7 +78,7 @@ main{max-width:720px;margin:auto;padding:16px max(4vw,12px)}
 .last b{color:var(--blue)}:root[data-theme=dark] .last b{color:#8fb0ff}
 .up{color:var(--red);font-weight:600}
 .sets{display:grid;gap:6px}
-.set{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 52px;gap:8px;align-items:center}.set.kgonly{grid-template-columns:28px minmax(0,1fr) 52px}
+.set{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 52px;gap:8px;align-items:center}.set{grid-template-columns:minmax(0,1fr) 64px}.set .chk{height:52px}
 .set .n{font:700 20px "Barlow Condensed",sans-serif;color:var(--mute);text-align:center}
 .set label{position:relative}
 .set label span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--mute);pointer-events:none}
@@ -185,7 +185,7 @@ nav button.on{color:var(--blue)}:root[data-theme=dark] nav button.on{color:#8fb0
   <p class="when" id="when"></p><p class="focus" id="focus"></p>
   <div id="exs"></div>
   <button class="btn red" id="finish">Terminar sesión</button>
-  <p class="note" style="text-align:center;margin-top:8px">Marca cada serie al acabarla: arranca el descanso y se guarda sola.</p>
+  <p class="note" style="text-align:center;margin-top:8px">Pon el peso y marca ✓ al acabar el ejercicio. Se guarda solo.</p>
 </section>
 
 <section class="view" id="v-prog">
@@ -456,12 +456,12 @@ const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 function renderDays(){$("days").innerHTML=Object.keys(PLAN).map(k=>`<button data-d="${k}" class="${k===day?"on":""}"><b>Día ${k}</b><small>${PLAN[k].ex.length} ejercicios</small>${k===S.next?'<span class="nx">Hoy</span>':""}</button>`).join("")}
 function renderTrain(){renderDays();const P=PLAN[day],d=draft();$("focus").textContent=P.focus;
   $("exs").innerHTML=P.ex.map(e=>{const last=lastFor(e.id),cur=d.sets[e.id]||[];const unit=e.u||"rep";
-    const lastTxt=last?`Última vez: <b>${last.map(s=>e.u?(s.reps||0):fix(s.kg||0)+" kg").join(" · ")}</b>${e.u?" "+e.u:""}<br>`:"Primera vez: elige un peso con el que hagas 10–15 y te sobren 2.<br>";
-    const rows=Array.from({length:e.s},(_,i)=>{const c=cur[i]||{},p=(last&&last[i])||{};
-      return `<div class="set ${c.done?"done":""} ${e.u?"":"kgonly"}" data-e="${e.id}" data-i="${i}"><span class="n">${i+1}</span>
-      <label><input type="number" inputmode="decimal" step="0.5" data-f="kg" value="${c.kg??""}" placeholder="${p.kg??"kg"}" aria-label="Kilos serie ${i+1}"><span>kg</span></label>
-      ${e.u?`<label><input type="number" inputmode="numeric" data-f="reps" value="${c.reps??""}" placeholder="${p.reps??e.r[0]+"–"+e.r[1]}" aria-label="${unit} serie ${i+1}"><span>${unit}</span></label>`:""}
-      <button class="chk" aria-label="Serie ${i+1} hecha">${CHECK}</button></div>`}).join("");
+    const lastTxt=last?`Última vez: <b>${[...new Set(last.map(s=>e.u?(s.reps||0)+" "+e.u:fix(s.kg||0)+" kg"))].join(" · ")}</b><br>`:(e.u?"Primera vez: aguanta lo que puedas sin perder la postura.<br>":"Primera vez: elige un peso con el que hagas 10–15 y te sobren 2.<br>");
+    const rows=Array.from({length:1},(_,i)=>{const c=cur[i]||{},p=(last&&last[i])||{};
+      return `<div class="set ${c.done?"done":""} ${e.u?"":"kgonly"}" data-e="${e.id}" data-i="${i}">
+      ${e.u?"":`<label><input type="number" inputmode="decimal" step="0.5" data-f="kg" value="${c.kg??""}" placeholder="${p.kg??"kg"}" aria-label="Kilos"><span>kg</span></label>`}
+      ${e.u?`<label><input type="number" inputmode="numeric" data-f="reps" value="${c.reps??""}" placeholder="${p.reps??e.r[0]+"–"+e.r[1]}" aria-label="${unit}"><span>${unit}</span></label>`:""}
+      <button class="chk" aria-label="Ejercicio hecho">${CHECK}</button></div>`}).join("");
     return `<div class="card ex"><button class="exhead" data-info="${e.id}"><span class="thumb">${figSVG(e.id)}</span><span class="mini">${bodySVG(e.id)}</span><span><h3>${e.n}</h3><small>Toca para ver cómo se hace</small></span></button><div class="meta"><span>${e.s} series</span><span>${e.u?e.r[0]+"–"+e.r[1]+" "+e.u:"10–15 reps"}</span><span>Descanso ${e.rest} s</span></div>
     <p class="tip">${e.t}</p><p class="last">${lastTxt}${suggest(e,last)}</p><div class="sets">${rows}</div></div>`}).join("")}
 function openInfo(id){const F=FIG[id],e=Object.values(PLAN).flatMap(p=>p.ex).find(x=>x.id===id);if(!F||!e)return;
@@ -473,11 +473,11 @@ $("shX").addEventListener("click",closeInfo);$("sheet").addEventListener("click"
 document.addEventListener("keydown",ev=>{if(ev.key!=="Escape")return;if($("sheet").classList.contains("on"))closeInfo();else document.querySelectorAll(".pop.on").forEach(closePop)});
 $("exs").addEventListener("click",ev=>{const b=ev.target.closest("[data-info]");if(b)openInfo(b.dataset.info)});
 function setRow(el){const d=draft(),id=el.dataset.e,i=+el.dataset.i;d.sets[id]=d.sets[id]||[];d.sets[id][i]=d.sets[id][i]||{};return d.sets[id][i]}
-$("exs").addEventListener("input",ev=>{const inp=ev.target;if(!inp.dataset.f)return;const row=inp.closest(".set");setRow(row)[inp.dataset.f]=num(inp.value);save()});
+function spread(el){const d=draft(),id=el.dataset.e,e=PLAN[day].ex.find(x=>x.id===id),a=d.sets[id]||[],c=a[0]||{};d.sets[id]=Array.from({length:e.s},()=>({...c}))}
+$("exs").addEventListener("input",ev=>{const inp=ev.target;if(!inp.dataset.f)return;const row=inp.closest(".set");setRow(row)[inp.dataset.f]=num(inp.value);spread(row);save()});
 $("exs").addEventListener("click",ev=>{const b=ev.target.closest(".chk");if(!b)return;const row=b.closest(".set"),c=setRow(row);
   row.querySelectorAll("input").forEach(inp=>{if(c[inp.dataset.f]==null&&inp.placeholder&&num(inp.placeholder)!=null){c[inp.dataset.f]=num(inp.placeholder);inp.value=c[inp.dataset.f]}});
-  c.done=!c.done;row.classList.toggle("done",c.done);save();
-  if(c.done){const e=PLAN[day].ex.find(x=>x.id===row.dataset.e);startTimer(e.rest)}});
+  c.done=!c.done;row.classList.toggle("done",c.done);spread(row);save()});
 $("days").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;day=b.dataset.d;renderTrain();scrollTo({top:0})});
 $("finish").addEventListener("click",()=>{const d=draft();const n=Object.values(d.sets).flat().filter(s=>s&&s.done).length;
   if(!n){toast("Marca al menos una serie antes de terminar");return}
