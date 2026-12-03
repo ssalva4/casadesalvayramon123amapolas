@@ -288,6 +288,7 @@ nav button.on{color:var(--blue)}:root[data-theme=dark] nav button.on{color:#8fb0
   <p class="meta" id="shMeta" style="color:var(--mute);font-size:14px;margin:0 0 8px"></p>
   <h3 style="font-size:22px">Cómo hacerlo</h3><ol id="shHow"></ol>
   <div class="back"><b>Tu espalda:</b> <span id="shBack"></span></div>
+  <h3 style="font-size:22px;margin-top:14px">Tu historial</h3><ul class="list" id="shHist"></ul>
 </div></div>
 <svg width="0" height="0" style="position:absolute"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e5223f"/></marker></defs></svg>
 <div class="toast" id="toast"></div>
@@ -448,6 +449,7 @@ function save(){track();S.at=Date.now();try{localStorage.setItem(KEY,JSON.string
   clearTimeout(saveT);saveT=setTimeout(push,700)}
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2200)}
 function draft(){if(!S.draft||S.draft.day!==day)S.draft={day,date:today(),sets:{}};return S.draft}
+function histFor(id){const o=[];S.sessions.forEach(x=>{const a=(x.sets[id]||[]).filter(s=>s&&s.done);if(a.length)o.push({date:x.date,sets:a})});return o.reverse()}
 function lastFor(id){for(let i=S.sessions.length-1;i>=0;i--){const x=S.sessions[i].sets[id];if(x&&x.some(s=>s.done))return x.filter(s=>s.done)}return null}
 function suggest(e,last){if(!last||!last.length)return "";const kg=Math.max(...last.map(s=>s.kg||0));const allTop=e.u&&last.length>=e.s&&last.every(s=>(s.reps||0)>=e.r[1]);
   if(e.u)return allTop?'<span class="up">Toca subir: añade tiempo o distancia.</span>':"";
@@ -456,10 +458,10 @@ const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 function renderDays(){$("days").innerHTML=Object.keys(PLAN).map(k=>`<button data-d="${k}" class="${k===day?"on":""}"><b>Día ${k}</b><small>${PLAN[k].ex.length} ejercicios</small>${k===S.next?'<span class="nx">Hoy</span>':""}</button>`).join("")}
 function renderTrain(){renderDays();const P=PLAN[day],d=draft();$("focus").textContent=P.focus;
   $("exs").innerHTML=P.ex.map(e=>{const last=lastFor(e.id),cur=d.sets[e.id]||[];const unit=e.u||"rep";
-    const lastTxt=last?`Última vez: <b>${[...new Set(last.map(s=>e.u?(s.reps||0)+" "+e.u:fix(s.kg||0)+" kg"))].join(" · ")}</b><br>`:(e.u?"Primera vez: aguanta lo que puedas sin perder la postura.<br>":"Primera vez: elige un peso con el que hagas 10–15 y te sobren 2.<br>");
+    const lastD=(histFor(e.id)[0]||{}).date;const lastTxt=last?`Última vez${lastD?" ("+fmtD(lastD)+")":""}: <b>${[...new Set(last.map(s=>e.u?(s.reps||0)+" "+e.u:fix(s.kg||0)+" kg"))].join(" · ")}</b><br>`:(e.u?"Primera vez: aguanta lo que puedas sin perder la postura.<br>":"Primera vez: elige un peso con el que hagas 10–15 y te sobren 2.<br>");
     const rows=Array.from({length:1},(_,i)=>{const c=cur[i]||{},p=(last&&last[i])||{};
       return `<div class="set ${c.done?"done":""} ${e.u?"":"kgonly"}" data-e="${e.id}" data-i="${i}">
-      ${e.u?"":`<label><input type="number" inputmode="decimal" step="0.5" data-f="kg" value="${c.kg??""}" placeholder="${p.kg??"kg"}" aria-label="Kilos"><span>kg</span></label>`}
+      ${e.u?"":`<label><input type="number" inputmode="decimal" step="0.5" data-f="kg" value="${c.kg??p.kg??""}" placeholder="${p.kg??"kg"}" aria-label="Kilos"><span>kg</span></label>`}
       ${e.u?`<label><input type="number" inputmode="numeric" data-f="reps" value="${c.reps??""}" placeholder="${p.reps??e.r[0]+"–"+e.r[1]}" aria-label="${unit}"><span>${unit}</span></label>`:""}
       <button class="chk" aria-label="Ejercicio hecho">${CHECK}</button></div>`}).join("");
     return `<div class="card ex"><button class="exhead" data-info="${e.id}"><span class="thumb">${figSVG(e.id)}</span><span class="mini">${bodySVG(e.id)}</span><span><h3>${e.n}</h3><small>Toca para ver cómo se hace</small></span></button><div class="meta"><span>${e.s} series</span><span>${e.u?e.r[0]+"–"+e.r[1]+" "+e.u:"10–15 reps"}</span><span>Descanso ${e.rest} s</span></div>
@@ -467,7 +469,8 @@ function renderTrain(){renderDays();const P=PLAN[day],d=draft();$("focus").textC
 function openInfo(id){const F=FIG[id],e=Object.values(PLAN).flatMap(p=>p.ex).find(x=>x.id===id);if(!F||!e)return;
   $("shT").textContent=e.n;$("shPic").innerHTML=figSVG(id,true);$("shBody").innerHTML=bodySVG(id,true);$("shLeg").style.display=F.b?"flex":"none";
   $("shMu").innerHTML="<b>Trabaja:</b> "+F.mu;$("shMeta").textContent=`${e.s} series de ${e.u?e.r[0]+"–"+e.r[1]+" "+(e.u==="s"?"segundos":e.u==="m"?"metros":e.u):"10–15 repeticiones"} · descanso ${e.rest} s`;
-  $("shHow").innerHTML=F.how.map(h=>`<li>${h}</li>`).join("");$("shBack").textContent=F.back;$("sheet").classList.add("on");document.body.style.overflow="hidden";$("shX").focus()}
+  $("shHow").innerHTML=F.how.map(h=>`<li>${h}</li>`).join("");$("shBack").textContent=F.back;
+  const H=histFor(id);$("shHist").innerHTML=H.length?H.map(x=>`<li><span>${fmtD(x.date)}</span><span><b>${[...new Set(x.sets.map(s=>e.u?(s.reps||0)+" "+e.u:fix(s.kg||0)+" kg"))].join(" · ")}</b></span></li>`).join(""):'<li><span>Aún no lo has hecho.</span></li>';$("sheet").classList.add("on");document.body.style.overflow="hidden";$("shX").focus()}
 function closeInfo(){$("sheet").classList.remove("on");if(!document.querySelector(".sheet.on"))document.body.style.overflow=""}
 $("shX").addEventListener("click",closeInfo);$("sheet").addEventListener("click",ev=>{if(ev.target.id==="sheet")closeInfo()});
 document.addEventListener("keydown",ev=>{if(ev.key!=="Escape")return;if($("sheet").classList.contains("on"))closeInfo();else document.querySelectorAll(".pop.on").forEach(closePop)});
