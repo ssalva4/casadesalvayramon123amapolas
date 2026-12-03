@@ -151,10 +151,11 @@ nav button.on{color:var(--blue)}:root[data-theme=dark] nav button.on{color:#8fb0
 @media(max-width:420px){.pics{grid-template-columns:minmax(0,1fr)}.bodypic svg{max-height:200px}}
 .sheet{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(5,10,25,.55)}
 .sheet.on{display:flex}
-.sheet .box{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px max(4vw,16px) calc(24px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+.sheet .box{background:var(--card);width:100%;max-width:640px;max-height:calc(90vh / var(--z,1));max-height:calc(90dvh / var(--z,1));overflow-y:auto;border-radius:22px 22px 0 0;padding:18px max(4vw,16px) calc(24px + env(safe-area-inset-bottom));animation:up .25s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .sheet .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .sheet h2{font-size:32px}
+.sheet .top{position:sticky;top:-18px;z-index:3;background:var(--card);margin:-18px 0 0;padding:18px 0 6px}.sheet .box>.close{position:sticky;top:0;z-index:3}
 .sheet .close{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font:600 22px Inter,sans-serif;cursor:pointer}
 .sheet .pic{background:light-dark(#eef2fd,#121a33);border-radius:16px;margin:12px 0;padding:6px}
 .sheet .pic svg{width:100%;height:auto;display:block;max-height:300px}
@@ -280,7 +281,7 @@ nav button.on{color:var(--blue)}:root[data-theme=dark] nav button.on{color:#8fb0
   </div></div>
 <div class="sheet pop" id="popT" role="dialog" aria-modal="true" aria-label="Cinta de correr"><div class="box tread"><button class="close" data-x style="float:right;margin-left:10px" aria-label="Cerrar">×</button>
     <div class="ptop"><div><h2>Cinta</h2><p class="note" style="margin:2px 0 0">Apunta lo que hagas en la cinta. Mejor caminar rápido o con algo de inclinación que correr; si molesta la zona lumbar, para.</p></div><div class="hc"><span class="big" id="tWeek" style="font-size:36px">0</span><small>min esta semana</small></div></div>
-    <div class="trow"><label><input id="tMin" type="number" inputmode="numeric" min="1" step="1" placeholder="Minutos" aria-label="Minutos"><span>min</span></label><label><input id="tKm" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Km (opcional)" aria-label="Kilómetros"><span>km</span></label></div>
+    <div class="trow"><label><input id="tMin" type="number" inputmode="numeric" min="1" step="1" placeholder="Minutos" aria-label="Minutos"><span>min</span></label><label><input id="tKm" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Km" aria-label="Kilómetros"><span>km</span></label></div>
     <button class="btn" id="tBtn">Apuntar hoy</button>
     <ul class="list" id="tList" style="margin-top:10px"></ul>
   </div></div>
@@ -427,7 +428,7 @@ function figSVG(id,big){const F=FIG[id];if(!F)return "";const end=F.b||F.a;
  return `<svg viewBox="0 0 200 150" class="exfig" aria-hidden="true">${big?"":""}<g>${F.eq}</g>${big&&F.b?pose(F.a,"ghost"):""}${pose(end,"solid")}${F.mz?`<path d="${F.mz.d}" class="mz"/>`+(big?`<line x1="${F.mz.lx+(F.mz.lx<50?46:0)}" y1="${F.mz.ly-4}" x2="${F.mz.tx}" y2="${F.mz.ty}" class="ld"/><text x="${F.mz.lx}" y="${F.mz.ly}" class="lab">${F.mz.lab}</text>`:""):""}${big?F.m.map(d=>`<path d="${d}" class="arw" marker-end="url(#ah)"/>`).join(""):""}</svg>`}
 const KEY="gym3-v1";
 const FS=[1,1.18,1.32],FSN=["Letra normal","Letra grande","Letra muy grande"];let fs=1;try{const v=localStorage.getItem("gym_fs");if(v!==null)fs=+v}catch(e){}
-function applyFs(){const h=document.documentElement;h.style.zoom=FS[fs]||1;h.classList.toggle("fsz",fs>0);const b=document.getElementById("fsBtn");if(b)b.textContent=["Aa","Aa+","Aa++"][fs]}applyFs();
+function applyFs(){const h=document.documentElement;h.style.zoom=FS[fs]||1;h.style.setProperty("--z",FS[fs]||1);h.classList.toggle("fsz",fs>0);const b=document.getElementById("fsBtn");if(b)b.textContent=["Aa","Aa+","Aa++"][fs]}applyFs();
 const blank=()=>({sessions:[],weights:[],next:"1",draft:null,days:[0,2,4],pool:[],home:[],tread:[]});
 const POOL_GOAL=20;
 let S=blank(), ref=null, day="1", saveT=0, tInt=0, tLeft=0, tTotal=0;
@@ -477,7 +478,7 @@ function openInfo(id){const F=FIG[id],e=Object.values(PLAN).flatMap(p=>p.ex).fin
   $("shT").textContent=e.n;$("shPic").innerHTML=figSVG(id,true);$("shBody").innerHTML=bodySVG(id,true);$("shLeg").style.display=F.b?"flex":"none";
   $("shMu").innerHTML="<b>Trabaja:</b> "+F.mu;$("shMeta").textContent=`${e.s} series de ${e.u?e.r[0]+"–"+e.r[1]+" "+(e.u==="s"?"segundos":e.u==="m"?"metros":e.u):"10–15 repeticiones"} · descanso ${e.rest} s`;
   $("shHow").innerHTML=F.how.map(h=>`<li>${h}</li>`).join("");$("shBack").textContent=F.back;$("shLast").innerHTML=lastHTML(e);$("shTip").textContent=e.t;
-  const H=histFor(id);$("shHist").innerHTML=H.length?H.map(x=>`<li><span>${fmtD(x.date)}</span><span><b>${[...new Set(x.sets.map(s=>e.u?(s.reps||0)+" "+e.u:fix(s.kg||0)+" kg"+(s.reps?" × "+s.reps:"")))].join(" · ")}</b></span></li>`).join(""):'<li><span>Aún no lo has hecho.</span></li>';$("sheet").classList.add("on");document.body.style.overflow="hidden";$("shX").focus()}
+  const H=histFor(id);$("shHist").innerHTML=H.length?H.map(x=>`<li><span>${fmtD(x.date)}</span><span><b>${[...new Set(x.sets.map(s=>e.u?(s.reps||0)+" "+e.u:fix(s.kg||0)+" kg"+(s.reps?" × "+s.reps:"")))].join(" · ")}</b></span></li>`).join(""):'<li><span>Aún no lo has hecho.</span></li>';$("sheet").classList.add("on");$("sheet").querySelector(".box").scrollTop=0;document.body.style.overflow="hidden";$("shX").focus()}
 function closeInfo(){$("sheet").classList.remove("on");if(!document.querySelector(".sheet.on"))document.body.style.overflow=""}
 $("shX").addEventListener("click",closeInfo);$("sheet").addEventListener("click",ev=>{if(ev.target.id==="sheet")closeInfo()});
 document.addEventListener("keydown",ev=>{if(ev.key!=="Escape")return;if($("sheet").classList.contains("on"))closeInfo();else document.querySelectorAll(".pop.on").forEach(closePop)});
@@ -557,7 +558,7 @@ function renderHome(){if(!Array.isArray(S.home))S.home=[];const t=today(),has=S.
 $("hList").addEventListener("click",ev=>{const b=ev.target.closest("[data-h]");if(!b)return;const h=HOME.find(x=>x.id===b.dataset.h);openInfo(h.id);$("shT").textContent=h.n;$("shMeta").textContent=h.m});
 $("hBtn").addEventListener("click",()=>{const t=today();if(!Array.isArray(S.home))S.home=[];const had=S.home.includes(t);
   S.home=had?S.home.filter(x=>x!==t):[...S.home,t].sort();save();renderHome();if(!had)toast("Ejercicios de casa apuntados")});
-function openPop(id){$(id).classList.add("on");document.body.style.overflow="hidden"}
+function openPop(id){$(id).classList.add("on");$(id).querySelector(".box").scrollTop=0;document.body.style.overflow="hidden"}
 function closePop(el){el.classList.remove("on");if(!document.querySelector(".sheet.on"))document.body.style.overflow=""}
 $("bPool").addEventListener("click",()=>openPop("popP"));$("bHome").addEventListener("click",()=>openPop("popH"));
 document.querySelectorAll(".pop").forEach(p=>p.addEventListener("click",ev=>{if(ev.target===p||ev.target.closest("[data-x]"))closePop(p)}));
