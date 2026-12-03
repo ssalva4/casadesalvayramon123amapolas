@@ -126,7 +126,7 @@ nav button{background:none;border:0;color:var(--mute);font:600 13px Inter,sans-s
 nav button svg{width:24px;height:24px}
 nav button.on{color:var(--blue)}:root[data-theme=dark] nav button.on{color:#8fb0ff}
 .exbig{display:block;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:center}
-.bigfig{position:relative;display:block;border-radius:16px;background:light-dark(#eef2fd,#1a2442);padding:6px}.bigfig svg{width:100%;height:auto;max-height:230px;display:block;margin:auto}
+.bigfig{position:relative;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:center;gap:4px;border-radius:16px;background:light-dark(#eef2fd,#1a2442);padding:6px}.bigfig svg{width:100%;height:auto;max-height:210px;display:block;margin:auto}.bigfig .bb{border-left:1px solid var(--line);padding-left:4px}
 .bigfig .inf{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:14px;background:var(--blue);color:#fff;font:italic 700 16px/28px Georgia,serif}
 .exn{display:block;font-size:15px;font-weight:600;color:var(--mute);margin:8px 2px 10px;line-height:1.3}
 .exhead{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer;min-height:56px}
@@ -469,7 +469,7 @@ function renderTrain(){renderDays();const P=PLAN[day],d=draft();$("focus").textC
       ${e.u?"":`<label><input type="number" inputmode="decimal" step="0.5" data-f="kg" value="${c.kg??p.kg??""}" placeholder="${p.kg??"kg"}" aria-label="Kilos"><span>kg</span></label>`}
       <label><input type="number" inputmode="numeric" data-f="reps" value="${c.reps??p.reps??""}" placeholder="${e.u?e.r[0]+"–"+e.r[1]:"10–15"}" aria-label="${e.u?unit:"Repeticiones"}"><span>${e.u?unit:"reps"}</span></label>
       <button class="chk" aria-label="Ejercicio hecho">${CHECK}</button></div>`}).join("");
-    return `<div class="card ex"><button class="exbig" data-info="${e.id}" aria-label="${e.n}: ver cómo se hace"><span class="bigfig">${figSVG(e.id)}<i class="inf">i</i></span><span class="exn">${e.n}</span></button><div class="sets">${rows}</div></div>`}).join("")}
+    return `<div class="card ex"><button class="exbig" data-info="${e.id}" aria-label="${e.n}: ver cómo se hace"><span class="bigfig"><span class="bf">${figSVG(e.id)}</span><span class="bb">${bodySVG(e.id)}</span><i class="inf">i</i></span><span class="exn">${e.n}</span></button><div class="sets">${rows}</div></div>`}).join("")}
 function lastHTML(e){const last=lastFor(e.id),lastD=(histFor(e.id)[0]||{}).date;
   return (last?`Última vez${lastD?" ("+fmtD(lastD)+")":""}: <b>${[...new Set(last.map(s=>e.u?(s.reps||0)+" "+e.u:fix(s.kg||0)+" kg"+(s.reps?" × "+s.reps:"")))].join(" · ")}</b><br>`:(e.u?"Primera vez: aguanta lo que puedas sin perder la postura.<br>":"Primera vez: elige un peso con el que hagas 10–15 y te sobren 2.<br>"))+suggest(e,last)}
 function openInfo(id){const F=FIG[id],e=Object.values(PLAN).flatMap(p=>p.ex).find(x=>x.id===id);if(!F||!e)return;
