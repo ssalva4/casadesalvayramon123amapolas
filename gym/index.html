@@ -126,7 +126,7 @@ nav button{background:none;border:0;color:var(--mute);font:600 13px Inter,sans-s
 nav button svg{width:24px;height:24px}
 nav button.on{color:var(--blue)}:root[data-theme=dark] nav button.on{color:#8fb0ff}
 .exbig{display:block;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:center}
-.bigfig{position:relative;display:grid;grid-template-columns:minmax(0,.55fr) minmax(0,2fr) minmax(0,.55fr);align-items:center;gap:4px;border-radius:16px;background:light-dark(#eef2fd,#1a2442);padding:6px}.bigfig svg{width:100%;height:auto;max-height:210px;display:block;margin:auto}.bigfig .bb svg{max-height:150px}
+.bigfig{position:relative;display:block;border-radius:16px;background:light-dark(#eef2fd,#1a2442);padding:6px}.bigfig svg{width:100%;height:auto;max-height:210px;display:block;margin:auto}.bigfig .bf{display:block;width:65%;margin:auto}.bigfig .bb{position:absolute;top:6px;bottom:6px;width:19%;display:flex;align-items:center;justify-content:center}.bigfig .bb:first-child{left:4px}.bigfig .bb:last-child{right:4px}.bigfig .bb svg{height:100%;width:100%;max-height:none}
 .bigfig .inf{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:14px;background:var(--blue);color:#fff;font:italic 700 16px/28px Georgia,serif}
 .exn{display:block;font-size:15px;font-weight:600;color:var(--mute);margin:8px 2px 10px;line-height:1.3}
 .exhead{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer;min-height:56px}
@@ -413,7 +413,7 @@ const MUS={f:{pec:"M49 40 L36 40 Q30 44 31 52 Q36 58 49 56 Z",delt:"M34 35 Q25 3
 const WORK={legext:["quad"],dbbench:["pec","delt","tri"],dbrow:["lat","trap","bic","rdelt"],legcurl:["ham"],mshoulder:["delt","rdelt","tri"],pecdeck:["pec","delt"],latraise:["delt"],birddog:["abs","glute"],bridge:["glute","ham"],lat:["lat","bic"],incline:["pec","delt","tri"],abduct:["gmed","glute"],face:["rdelt","trap"],deadbug:["abs","obl"],chestrow:["trap","lat","bic","rdelt"],chest:["pec","delt","tri"],curltri:["bic","tri"],sideplank:["obl","abs"]};
 function bodyView(v,on){const half=BASE+Object.entries(MUS[v]).map(([k,d])=>`<path d="${d}" class="${on.includes(k)?"mon":"moff"}"/>`).join("");
  return `<g class="bbase">${half}</g><g class="bbase" transform="translate(100,0) scale(-1,1)">${half}</g><ellipse cx="50" cy="16" rx="10" ry="12" class="bhead"/><rect x="45" y="26" width="10" height="8" class="bhead"/>`}
-function bodyOne(id,v){return `<svg viewBox="0 0 100 200" class="body" aria-hidden="true"><g>${bodyView(v,WORK[id]||[])}</g></svg>`}
+function bodyOne(id,v){return `<svg viewBox="14 2 72 192" class="body" aria-hidden="true"><g>${bodyView(v,WORK[id]||[])}</g></svg>`}
 function bodySVG(id,big){const on=WORK[id]||[];
  return `<svg viewBox="0 0 ${big?230:200} ${big?212:200}" class="body" aria-hidden="true"><g>${bodyView("f",on)}</g><g transform="translate(${big?130:100},0)">${bodyView("b",on)}</g>${big?`<text x="50" y="209" class="blab">De frente</text><text x="180" y="209" class="blab">De espalda</text>`:""}</svg>`}
 function tool(t){const [k,x,y,x2,y2]=t;
