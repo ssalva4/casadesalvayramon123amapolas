@@ -288,7 +288,7 @@ nav button.on{color:var(--blue)}:root[data-theme=dark] nav button.on{color:#8fb0
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="box">
   <div class="top"><h2 id="shT"></h2><button class="close" id="shX" aria-label="Cerrar">×</button></div>
   <div class="pics"><div class="pic" id="shPic"></div><div class="bodypic"><div id="shBody"></div><small>En rojo, lo que trabaja</small></div></div>
-  <div class="legend" id="shLeg"><span><i style="background:var(--blue);opacity:.25"></i>posición inicial</span><span><i style="background:var(--blue)"></i>posición final</span><span><i style="background:var(--red)"></i>movimiento</span></div>
+  <div class="legend" id="shLeg"><span><i style="background:var(--blue);opacity:.25"></i>posición inicial</span><span><i style="background:var(--blue)"></i>en movimiento</span><span><i style="background:var(--red)"></i>movimiento</span></div>
   <p class="mu" id="shMu"></p>
   <p class="meta" id="shMeta" style="color:var(--mute);font-size:14px;margin:0 0 8px"></p>
   <p class="last" id="shLast"></p><p class="tip" id="shTip"></p>
@@ -474,12 +474,38 @@ function renderTrain(){renderDays();const P=PLAN[day],d=draft();$("focus").textC
     return `<div class="card ex"><button class="exbig" data-info="${e.id}" aria-label="${e.n}: ver cómo se hace"><span class="bigfig"><span class="bb">${bodyOne(e.id,"f")}</span><span class="bf">${figSVG(e.id,true)}</span><span class="bb">${bodyOne(e.id,"b")}</span></span><span class="exn">${e.n}</span></button><div class="sets">${rows}</div></div>`}).join("")}
 function lastHTML(e){const last=lastFor(e.id),lastD=(histFor(e.id)[0]||{}).date;
   return (last?`Última vez${lastD?" ("+fmtD(lastD)+")":""}: <b>${[...new Set(last.map(s=>e.u?(s.reps||0)+" "+e.u:fix(s.kg||0)+" kg"+(s.reps?" × "+s.reps:"")))].join(" · ")}</b><br>`:(e.u?"Primera vez: aguanta lo que puedas sin perder la postura.<br>":"Primera vez: elige un peso con el que hagas 10–15 y te sobren 2.<br>"))+suggest(e,last)}
+let animRaf=0,animLast=0;
+function animFig(id){cancelAnimationFrame(animRaf);const F=FIG[id],el=$("shPic");if(!F||!F.b||!el)return;
+  try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return}catch(e){}
+  const L=(A,B,k)=>A.map((v,i)=>typeof v==="number"&&typeof B[i]==="number"?v+(B[i]-v)*k:v);
+  const same=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length;
+  // cada segmento gira sobre su articulación manteniendo la longitud (no se encogen brazos ni piernas)
+  const da=(x,y)=>{let d=y-x;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
+  const arc=(A,B,k)=>{if(!same(A,B))return k<.5?A:B;const o=[A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k];
+    for(let i=2;i<A.length;i+=2){const la=Math.hypot(A[i]-A[i-2],A[i+1]-A[i-1]),lb=Math.hypot(B[i]-B[i-2],B[i+1]-B[i-1]),
+      aa=Math.atan2(A[i+1]-A[i-1],A[i]-A[i-2]),ab=Math.atan2(B[i+1]-B[i-1],B[i]-B[i-2]),ang=aa+da(aa,ab)*k,len=la+(lb-la)*k;
+      o.push(o[i-2]+Math.cos(ang)*len,o[i-1]+Math.sin(ang)*len)}return o};
+  const ends=P=>[...P.c,...(P.f||[])].map(c=>[c[c.length-2],c[c.length-1]]);
+  const mix=k=>{const c=F.a.c.map((x,i)=>arc(x,F.b.c[i],k)),f=(F.a.f||[]).map((x,i)=>arc(x,(F.b.f||[])[i],k)),M={c,f};
+    const ea=ends(F.a),eb=ends(F.b),em=ends(M);
+    const t=(F.a.t||[]).map((tt,i)=>{const u=(F.b.t||[])[i];if(!u||u[0]!==tt[0]||u.length!==tt.length)return k<.5?tt:u||tt;
+      let j=0,bd=1e9;ea.forEach((e,n)=>{const d=Math.hypot(e[0]-tt[1],e[1]-tt[2]);if(d<bd){bd=d;j=n}});
+      if(bd>30||!eb[j])return L(tt,u,k);
+      const ox=(tt[1]-ea[j][0])+((u[1]-eb[j][0])-(tt[1]-ea[j][0]))*k,oy=(tt[2]-ea[j][1])+((u[2]-eb[j][1])-(tt[2]-ea[j][1]))*k;
+      const r=[tt[0],em[j][0]+ox,em[j][1]+oy];for(let q=3;q<tt.length;q++)r.push(tt[q]+(u[q]-tt[q])*k);return r});
+    return {h:L(F.a.h,F.b.h,k),c,f,t}};
+  const ease=x=>x<0?0:x>1?1:x*x*(3-2*x),arw=F.m.map(d=>`<path d="${d}" class="arw" marker-end="url(#ah)"/>`).join("");
+  const t0=performance.now();
+  const frame=now=>{if(!$("sheet").classList.contains("on"))return;animRaf=requestAnimationFrame(frame);if(now-animLast<33)return;animLast=now;
+    const T=((now-t0)/1000)%4.5,k=T<.6?0:T<1.6?ease((T-.6)/1):T<2.2?1:T<4.2?1-ease((T-2.2)/2):0;
+    el.innerHTML=`<svg viewBox="0 0 200 150" class="exfig" aria-hidden="true"><g>${F.eq}</g>${pose(F.a,"ghost")}${pose(mix(k),"solid")}${arw}</svg>`};
+  animRaf=requestAnimationFrame(frame)}
 function openInfo(id){const F=FIG[id],e=Object.values(PLAN).flatMap(p=>p.ex).find(x=>x.id===id);if(!F||!e)return;
   $("shT").textContent=e.n;$("shPic").innerHTML=figSVG(id,true);$("shBody").innerHTML=bodySVG(id,true);$("shLeg").style.display=F.b?"flex":"none";
   $("shMu").innerHTML="<b>Trabaja:</b> "+F.mu;$("shMeta").textContent=`${e.s} series de ${e.u?e.r[0]+"–"+e.r[1]+" "+(e.u==="s"?"segundos":e.u==="m"?"metros":e.u):"10–15 repeticiones"} · descanso ${e.rest} s`;
   $("shHow").innerHTML=F.how.map(h=>`<li>${h}</li>`).join("");$("shBack").textContent=F.back;$("shLast").innerHTML=lastHTML(e);$("shTip").textContent=e.t;
-  const H=histFor(id);$("shHist").innerHTML=H.length?H.map(x=>`<li><span>${fmtD(x.date)}</span><span><b>${[...new Set(x.sets.map(s=>e.u?(s.reps||0)+" "+e.u:fix(s.kg||0)+" kg"+(s.reps?" × "+s.reps:"")))].join(" · ")}</b></span></li>`).join(""):'<li><span>Aún no lo has hecho.</span></li>';$("sheet").classList.add("on");$("sheet").querySelector(".box").scrollTop=0;document.body.style.overflow="hidden";$("shX").focus()}
-function closeInfo(){$("sheet").classList.remove("on");if(!document.querySelector(".sheet.on"))document.body.style.overflow=""}
+  const H=histFor(id);$("shHist").innerHTML=H.length?H.map(x=>`<li><span>${fmtD(x.date)}</span><span><b>${[...new Set(x.sets.map(s=>e.u?(s.reps||0)+" "+e.u:fix(s.kg||0)+" kg"+(s.reps?" × "+s.reps:"")))].join(" · ")}</b></span></li>`).join(""):'<li><span>Aún no lo has hecho.</span></li>';$("sheet").classList.add("on");$("sheet").querySelector(".box").scrollTop=0;animFig(id);document.body.style.overflow="hidden";$("shX").focus()}
+function closeInfo(){cancelAnimationFrame(animRaf);$("sheet").classList.remove("on");if(!document.querySelector(".sheet.on"))document.body.style.overflow=""}
 $("shX").addEventListener("click",closeInfo);$("sheet").addEventListener("click",ev=>{if(ev.target.id==="sheet")closeInfo()});
 document.addEventListener("keydown",ev=>{if(ev.key!=="Escape")return;if($("sheet").classList.contains("on"))closeInfo();else document.querySelectorAll(".pop.on").forEach(closePop)});
 $("exs").addEventListener("click",ev=>{const b=ev.target.closest("[data-info]");if(b)openInfo(b.dataset.info)});
