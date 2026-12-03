@@ -861,6 +861,7 @@ body:not(.at-home) .main{padding-bottom:84px!important}
 #cos3 .mc .st{flex:1;width:100%;display:flex;flex-direction:column-reverse;border-radius:5px;background:#f2f2f7;overflow:hidden;min-height:0}
 #cos3 .mc .st i{display:block;width:100%;opacity:.55}
 #cos3 .mc.cur .st i{opacity:1}
+#cos3 .mc[data-cm]:not([data-cm=""]){cursor:pointer}#cos3 .msel{display:flex;align-items:center;gap:8px}#cos3 .msel em{font-style:normal;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cos3 .msel button{border:0;background:#f2f2f7;color:#1c1c1e;width:30px;height:30px;border-radius:15px;font:700 18px/1 inherit;cursor:pointer;flex:none}#cos3 .msel button:disabled{opacity:.3;cursor:default}
 #cos3 .mc span{font-size:11px;font-weight:600;color:#8e8e93}#cos3 .mc.cur span{color:#1c1c1e;font-weight:800}
 </style>
 <style id="cli2-v3">
@@ -3368,26 +3369,43 @@ setInterval(() => { const a = document.getElementById("amb"); if (!a || !a.class
   const kwh = v => (v >= 100 ? Math.round(v) : fmt1(v)) + " kWh";
   const W = s => num(s) * (unit(s) === "kW" ? 1000 : 1);
   window.renderCos3 = () => {
-    if (!$("t-cos")) return; const {power, energy} = energySensors(), mo = new Date().getMonth();
+    if (!$("t-cos")) return; const {power, energy} = energySensors(), NOW = new Date(), cy = NOW.getFullYear(), cm = NOW.getMonth();
+    const sel = window.cosSel || {y: cy, m: cm}, mo = sel.m, isCur = sel.y === cy && sel.m === cm;
+    const SRC = sel.y === cy ? yearLive : (cosOld[sel.y] || null);
+    if (sel.y !== cy && !SRC) loadOld(sel.y, energy.map(s => s.entity_id));
     const devs = ROOMS.map(r => ({...r, dev: r.dev.map(d => { const ids = energy.filter(d.m).map(s => s.entity_id), pw = power.filter(d.m);
-      const months = [...Array(12)].map((_, i) => ids.reduce((a, id) => { const m = (yearLive[id] || [])[i]; return {k: a.k + (m ? m.kwh : 0), e: a.e + (m ? m.eur : 0)}; }, {k:0, e:0}));
+      const months = [...Array(12)].map((_, i) => ids.reduce((a, id) => { const m = ((SRC || {})[id] || [])[i]; return {k: a.k + (m ? m.kwh : 0), e: a.e + (m ? m.eur : 0)}; }, {k:0, e:0}));
       return {...d, ids, months, w: pw.reduce((a, s) => a + (W(s) || 0), 0), has: ids.length || pw.length}; }).filter(d => d.has)}));
     const tot = devs.reduce((a, r) => a + r.dev.reduce((b, d) => b + d.months[mo].e, 0), 0), totK = devs.reduce((a, r) => a + r.dev.reduce((b, d) => b + d.months[mo].k, 0), 0);
-    const liveW = devs.reduce((a, r) => a + r.dev.reduce((b, d) => b + d.w, 0), 0), mname = new Date().toLocaleDateString("es-ES", {month: "long"});
+    const liveW = devs.reduce((a, r) => a + r.dev.reduce((b, d) => b + d.w, 0), 0), mname = new Date(sel.y, sel.m, 1).toLocaleDateString("es-ES", {month: "long"}) + (sel.y !== cy ? " " + sel.y : "");
+    const minY = cy - 2, canPrev = sel.y > minY || sel.m > 0, nav = `<span class="msel"><button data-cmv="-1" ${canPrev ? "" : "disabled"} aria-label="Mes anterior">‹</button><em>${isCur ? "Este mes · " : ""}${mname}</em><button data-cmv="1" ${isCur ? "disabled" : ""} aria-label="Mes siguiente">›</button></span>`;
     const today = todayKWh != null ? eur(todayEUR ?? todayKWh * curPrice) : "—";
-    const chart = r => { const n = mo + 1, tots = [...Array(12)].map((_, i) => r.dev.reduce((a, d) => a + d.months[i].e, 0)), max = Math.max(0.01, ...tots.slice(0, n));
-      return `<div class="mbars">${[...Array(12)].map((_, i) => `<div class="mc ${i === mo ? "cur" : ""}" title="${eur(tots[i])}"><div class="st">${i < n ? r.dev.map(d => d.months[i].e > 0 ? `<i style="height:${d.months[i].e / max * 100}%;background:${d.c}"></i>` : "").join("") : ""}</div><span>${MES[i]}</span></div>`).join("")}</div>`; };
+    const chart = r => { const n = sel.y === cy ? cm + 1 : 12, tots = [...Array(12)].map((_, i) => r.dev.reduce((a, d) => a + d.months[i].e, 0)), max = Math.max(0.01, ...tots.slice(0, n));
+      return `<div class="mbars">${[...Array(12)].map((_, i) => `<div class="mc ${i === mo ? "cur" : ""}" data-cm="${i < n ? i : ""}" title="${eur(tots[i])}"><div class="st">${i < n ? r.dev.map(d => d.months[i].e > 0 ? `<i style="height:${d.months[i].e / max * 100}%;background:${d.c}"></i>` : "").join("") : ""}</div><span>${MES[i]}</span></div>`).join("")}</div>`; };
     box.innerHTML = `<div class="sum">
-        <div class="k"><small>Este mes · ${mname}</small><b>${eur(tot)}</b><span>${kwh(totK)}</span></div>
+        <div class="k"><small>${nav}</small><b>${sel.y !== cy && !SRC ? "…" : eur(tot)}</b><span>${kwh(totK)}</span></div>
         <div class="k"><small>Hoy</small><b>${today}</b><span>${todayKWh != null ? kwh(todayKWh) : ""}</span></div>
         <div class="k"><small>Ahora</small><b>${Math.round(liveW)} W</b><span>${eur(liveW / 1000 * curPrice)} por hora · ${KWH_FINAL.toLocaleString("es-ES", {minimumFractionDigits: 3})} €/kWh</span></div></div>
       <div class="rooms">${devs.map(r => { const re = r.dev.reduce((a, d) => a + d.months[mo].e, 0), rk = r.dev.reduce((a, d) => a + d.months[mo].k, 0);
         return `<div class="rm"><div class="hd"><span class="q" style="background:${r.c}">${icon(r.ic)}</span><b>${r.n}</b></div>
-          <div class="tot">${eur(re)}<small>${kwh(rk)} este mes</small></div>
+          <div class="tot">${eur(re)}<small>${kwh(rk)} ${isCur ? "este mes" : "en " + mname}</small></div>
           ${r.dev.length ? r.dev.map(d => `<div class="dv"><i style="background:${d.c}"></i><span class="n"><b>${d.n}</b><small>${[tot > 0 ? Math.round(d.months[mo].e / tot * 100) + " % del total" : "", d.w > 1 ? `<span class="live">● ${Math.round(d.w)} W ahora</span>` : ""].filter(Boolean).join(" · ")}</small></span>
             <span class="e"><b>${eur(d.months[mo].e)}</b><small>${kwh(d.months[mo].k)}</small></span></div>`).join("") : '<div class="dv"><span class="n"><small>Sin aparatos con consumo</small></span></div>'}
           <div class="ch"><small>Por meses</small>${chart(r)}</div></div>`; }).join("")}</div>`;
   };
+  const cosOld = {}, cosBusy = {};
+  async function loadOld(y, ids){ if (cosBusy[y] || !ids.length) return; cosBusy[y] = 1;
+    try{ const r = await wsCall({type:"recorder/statistics_during_period", start_time: new Date(y, 0, 1).toISOString(), end_time: new Date(y + 1, 0, 1).toISOString(), period:"day",
+        statistic_ids: ids.concat(pvpcId ? [pvpcId] : []), types:["change","mean"], units:{energy:"kWh"}});
+      const ts = x => typeof x.start === "number" ? x.start : Date.parse(x.start), pr = new Map(); ((pvpcId && r[pvpcId]) || []).forEach(x => { if (x.mean != null) pr.set(ts(x), x.mean * TAX); });
+      const out = {}; ids.forEach(id => { const m = [...Array(12)].map(() => ({kwh:0, eur:0}));
+        (r[id] || []).forEach(x => { const c = Math.max(0, x.change || 0); if (!c) return; const t = ts(x), i = new Date(t).getMonth(); m[i].kwh += c; m[i].eur += c * (pr.get(t) ?? curPrice); }); out[id] = m; });
+      cosOld[y] = out; renderCos3();
+    }catch(e){ setTimeout(() => { cosBusy[y] = 0; }, 30000); } }
+  box.addEventListener("click", e => { const b = e.target.closest("[data-cmv],[data-cm]"); if (!b || b.disabled) return; const cy = new Date().getFullYear(), sel = window.cosSel || {y: cy, m: new Date().getMonth()};
+    if (b.dataset.cmv){ let m = sel.m + +b.dataset.cmv, y = sel.y; if (m < 0){ m = 11; y--; } if (m > 11){ m = 0; y++; } window.cosSel = {y, m}; }
+    else if (b.dataset.cm !== "") window.cosSel = {y: sel.y, m: +b.dataset.cm};
+    renderCos3(); });
   const _rc = renderCost; renderCost = function(){ _rc(); renderCos3(); };
   const _s = show; show = function(t){ _s(t); if (t === "cos") setTimeout(() => { try{ renderCost(); }catch(e){} }, 50); };
 })();
