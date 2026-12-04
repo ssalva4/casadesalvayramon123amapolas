@@ -50,7 +50,7 @@ main{max-width:720px;margin:auto;padding:16px max(4vw,12px)}
 .tile{position:relative}.tile .ti{position:absolute;top:10px;right:10px;width:24px;height:24px;opacity:.95}.th .ti{color:var(--blue)}:root[data-theme=dark] .th .ti{color:#8fb0ff}
 .tile{padding:11px 11px 10px;border-radius:16px}.tile .tt{font:700 19px "Barlow Condensed",Inter,sans-serif;padding-right:24px}.tile .tn{font-size:30px;line-height:1.05}.tile small{font-size:12px;opacity:.9;line-height:1.25}
 .tc{background:linear-gradient(160deg,#7c3aed,#5b21b6);color:#fff}@media(max-width:399px){.tile .ti{display:none}.tile .tt{padding-right:0;white-space:nowrap}}.tc .ts{font-weight:600}
-.sheet .box.tread h2{font-size:30px}.bcf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.bcf label{display:block;font-size:13px;color:var(--mute)}.bcf input{margin-top:3px}.bc li span:last-child{text-align:right}.bc .up{color:var(--ok)}.bc .dw{color:var(--red)}
+.sheet .box.tread h2{font-size:30px}.bcf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.bcf label{display:block;font-size:13px;color:var(--mute)}.bcf input{margin-top:3px}.bc li span:last-child{text-align:right}.bc .up{color:var(--ok)}.bc .tg{color:var(--mute);font-size:12px;white-space:nowrap}.bc .tg.ok{color:var(--ok);font-weight:700}.bc .dw{color:var(--red)}
 .trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0 8px}.trow label{position:relative}.trow span{position:absolute;right:12px;top:13px;font-size:13px;color:var(--mute)}
 .tp{background:linear-gradient(160deg,#0e7490,#0b5d78);color:#fff}.tp .tb{width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;margin:4px 0 2px}.tp .tb i{display:block;height:100%;background:#fff;border-radius:3px}
 .th{background:var(--card);color:var(--ink);border:1px solid var(--line)}.th .ts{color:var(--blue);font-weight:600}:root[data-theme=dark] .th .ts{color:#8fb0ff}
@@ -542,12 +542,13 @@ function tick(){const m=Math.floor(Math.max(tLeft,0)/60),s=Math.max(tLeft,0)%60;
 function stopTimer(){clearInterval(tInt);$("timer").classList.remove("on")}
 $("tPlus").addEventListener("click",()=>{tLeft+=30;tTotal+=30;tick()});$("tStop").addEventListener("click",stopTimer);
 function weekStart(){const d=new Date();const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return d.toISOString().slice(0,10)}
-const BC=[["kg","Peso","kg",-1],["fat","Grasa corporal","%",-1],["sub","Grasa subcutánea","%",-1],["visc","Grasa visceral","",-1],["water","Agua corporal","%",1],["skm","Músculo esquelético","%",1],["musc","Masa muscular","kg",1],["bone","Masa ósea","kg",1],["prot","Proteína","%",1],["bmr","Metabolismo basal","kcal",1],["age","Edad corporal","años",-1]];
+const BC=[["kg","Peso","kg",-1,72,75],["fat","Grasa corporal","%",-1,15,18],["sub","Grasa subcutánea","%",-1,11,13],["visc","Grasa visceral","",-1,null,8],["water","Agua corporal","%",1,55,60],["skm","Músculo esquelético","%",1,53,56],["musc","Masa muscular","kg",1,57,null],["bone","Masa ósea","kg",1,3.2,3.5],["prot","Proteína","%",1,16,20],["bmr","Metabolismo basal","kcal",1,1700,null],["age","Edad corporal","años",-1,null,45]];
+const bcT=(lo,hi)=>lo!=null&&hi!=null?`${fix(lo)}–${fix(hi)}`:lo!=null?`≥ ${fix(lo)}`:`≤ ${fix(hi)}`;
 function renderBC(){const W=[...S.weights].sort((a,b)=>a.date<b.date?-1:1),C=W.filter(x=>x.fat!=null),L=C[C.length-1];
   if(!L){$("bcWhen").textContent="Aún no hay datos de la báscula.";$("bcList").innerHTML="";return}
   const P=C[C.length-2];$("bcWhen").textContent=`Última medida: ${fmtD(L.date)}`+(P?` · cambio respecto al ${fmtD(P.date)}`:"");
-  $("bcList").innerHTML=BC.filter(f=>L[f[0]]!=null).map(([k,n,u,g])=>{let d="";if(P&&P[k]!=null){const x=Math.round((L[k]-P[k])*10)/10;if(x)d=` <small class="${x*g>0?"up":"dw"}">${x>0?"+":""}${fix(x)}</small>`}
-    return `<li><span>${n}</span><span><b>${fix(L[k])}${u?" "+u:""}</b>${d}</span></li>`}).join("");
+  $("bcList").innerHTML=BC.filter(f=>L[f[0]]!=null).map(([k,n,u,g,lo,hi])=>{const ok=(lo==null||L[k]>=lo)&&(hi==null||L[k]<=hi);let d="";if(P&&P[k]!=null){const x=Math.round((L[k]-P[k])*10)/10;if(x)d=` <small class="${x*g>0?"up":"dw"}">${x>0?"+":""}${fix(x)}</small>`}
+    return `<li><span>${n}</span><span><b>${fix(L[k])}${u?" "+u:""}</b>${d} <small class="tg ${ok?"ok":""}">[${bcT(lo,hi)}]</small></span></li>`}).join("")+'<li class="empty" style="font-size:12px">Entre corchetes, la meta para verte bien y sano. Orientativa: depende de la báscula.</li>';
   $("bcHist").innerHTML=C.slice().reverse().map(x=>`<li><span>${fmtD(x.date)}</span><span><b>${fix(x.kg)} kg · ${fix(x.fat)} % grasa</b> <button class="x" data-bd="${x.date}" aria-label="Borrar">Borrar</button></span></li>`).join("");
   $("bcChips").innerHTML=BCG.map(([k,n])=>`<button data-bk="${k}" class="${k===bcK?"on":""}">${n}</button>`).join("");drawBC()}
 const BCG=[["kg","Peso"],["fat","Grasa"],["visc","Visceral"],["musc","Músculo"],["water","Agua"]];let bcK="fat";
