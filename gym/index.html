@@ -50,7 +50,8 @@ main{max-width:720px;margin:auto;padding:16px max(4vw,12px)}
 .tile{position:relative}.tile .ti{position:absolute;top:10px;right:10px;width:24px;height:24px;opacity:.95}.th .ti{color:var(--blue)}:root[data-theme=dark] .th .ti{color:#8fb0ff}
 .tile{padding:11px 11px 10px;border-radius:16px}.tile .tt{font:700 19px "Barlow Condensed",Inter,sans-serif;padding-right:24px}.tile .tn{font-size:30px;line-height:1.05}.tile small{font-size:12px;opacity:.9;line-height:1.25}
 .tc{background:linear-gradient(160deg,#7c3aed,#5b21b6);color:#fff}@media(max-width:399px){.tile .ti{display:none}.tile .tt{padding-right:0;white-space:nowrap}}.tc .ts{font-weight:600}
-.sheet .box.tread h2{font-size:30px}.trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0 8px}.trow label{position:relative}.trow span{position:absolute;right:12px;top:13px;font-size:13px;color:var(--mute)}
+.sheet .box.tread h2{font-size:30px}.bcf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.bcf label{display:block;font-size:13px;color:var(--mute)}.bcf input{margin-top:3px}.bc li span:last-child{text-align:right}.bc .up{color:var(--ok)}.bc .dw{color:var(--red)}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0 8px}.trow label{position:relative}.trow span{position:absolute;right:12px;top:13px;font-size:13px;color:var(--mute)}
 .tp{background:linear-gradient(160deg,#0e7490,#0b5d78);color:#fff}.tp .tb{width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;margin:4px 0 2px}.tp .tb i{display:block;height:100%;background:#fff;border-radius:3px}
 .th{background:var(--card);color:var(--ink);border:1px solid var(--line)}.th .ts{color:var(--blue);font-weight:600}:root[data-theme=dark] .th .ts{color:#8fb0ff}
 .tile.ok .ts,.tp.ok small:last-child{font-weight:700}
@@ -203,6 +204,12 @@ nav button.on{color:var(--blue)}:root[data-theme=dark] nav button.on{color:#8fb0
     <ul class="list" id="wList"></ul>
   </div>
   <div class="card">
+    <h3 style="font-size:24px;margin-bottom:4px">Báscula</h3>
+    <p class="note" id="bcWhen" style="margin:0 0 8px"></p>
+    <ul class="list bc" id="bcList"></ul>
+    <button class="btn" id="bcAdd" style="margin-top:10px">Añadir datos de la báscula</button>
+  </div>
+  <div class="card">
     <h3 style="font-size:24px;margin-bottom:4px">Sesiones</h3>
     <ul class="list" id="sList"></ul>
   </div>
@@ -279,6 +286,9 @@ nav button.on{color:var(--blue)}:root[data-theme=dark] nav button.on{color:#8fb0
     <button class="btn" id="tBtn">Apuntar hoy</button>
     <ul class="list" id="tList" style="margin-top:10px"></ul>
   </div></div>
+<div class="sheet pop" id="popB" role="dialog" aria-modal="true" aria-label="Datos de la báscula"><div class="box"><button class="close" data-x style="float:right;margin-left:10px" aria-label="Cerrar">×</button>
+    <h2 style="font-size:30px">Báscula</h2><p class="note" style="margin:2px 0 10px">Copia los datos de la app de la báscula. Solo el peso es obligatorio.</p>
+    <div class="bcf" id="bcForm"></div><button class="btn" id="bcSave" style="margin-top:12px">Guardar hoy</button></div></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="box">
   <div class="top"><h2 id="shT"></h2><button class="close" id="shX" aria-label="Cerrar">×</button></div>
   <div class="pics"><div class="pic" id="shPic"></div><div class="bodypic"><div id="shBody"></div><small>En rojo, lo que trabaja</small></div></div>
@@ -434,7 +444,7 @@ const fix=n=>(Math.round(n*10)/10).toLocaleString("es-ES");
 function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.sessions)S=Object.assign(blank(),j)}catch(e){}prevK=items(S)}
 /* --- elementos con marca de tiempo para fusionar sin perder datos entre dispositivos --- */
 function items(X){const m={};(X.pool||[]).forEach(d=>m["p:"+d]=d);Object.entries(X.poolMin||{}).forEach(([d,v])=>m["pm:"+d+":"+v]=[d,v]);
-  (X.home||[]).forEach(d=>m["h:"+d]=d);(X.tread||[]).forEach(x=>m["t:"+x.date+":"+x.min+":"+(x.km||0)]=x);(X.weights||[]).forEach(w=>m["w:"+w.date+":"+w.kg]=w);
+  (X.home||[]).forEach(d=>m["h:"+d]=d);(X.tread||[]).forEach(x=>m["t:"+x.date+":"+x.min+":"+(x.km||0)]=x);(X.weights||[]).forEach(w=>m["w:"+w.date+":"+(Object.keys(w).length>2?JSON.stringify(w):w.kg)]=w);
   const c={};(X.sessions||[]).forEach(x=>{const b=x.date+"|"+x.day;c[b]=(c[b]||0)+1;m["s:"+b+"|"+c[b]]=x});return m}
 let prevK=null;
 function track(){S.mt=S.mt||{};S.gone=S.gone||{};const now=Date.now(),cur=items(S);
@@ -519,7 +529,16 @@ function tick(){const m=Math.floor(Math.max(tLeft,0)/60),s=Math.max(tLeft,0)%60;
 function stopTimer(){clearInterval(tInt);$("timer").classList.remove("on")}
 $("tPlus").addEventListener("click",()=>{tLeft+=30;tTotal+=30;tick()});$("tStop").addEventListener("click",stopTimer);
 function weekStart(){const d=new Date();const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return d.toISOString().slice(0,10)}
-function renderProg(){const w=[...S.weights].sort((a,b)=>a.date<b.date?-1:1);const ws=weekStart();const thisW=S.sessions.filter(s=>s.date>=ws).length;
+const BC=[["kg","Peso","kg",-1],["fat","Grasa corporal","%",-1],["sub","Grasa subcutánea","%",-1],["visc","Grasa visceral","",-1],["water","Agua corporal","%",1],["skm","Músculo esquelético","%",1],["musc","Masa muscular","kg",1],["bone","Masa ósea","kg",1],["prot","Proteína","%",1],["bmr","Metabolismo basal","kcal",1],["age","Edad corporal","años",-1]];
+function renderBC(){const W=[...S.weights].sort((a,b)=>a.date<b.date?-1:1),C=W.filter(x=>x.fat!=null),L=C[C.length-1];
+  if(!L){$("bcWhen").textContent="Aún no hay datos de la báscula.";$("bcList").innerHTML="";return}
+  const P=C[C.length-2];$("bcWhen").textContent=`Última medida: ${fmtD(L.date)}`+(P?` · comparada con ${fmtD(P.date)}`:"");
+  $("bcList").innerHTML=BC.filter(f=>L[f[0]]!=null).map(([k,n,u,g])=>{let d="";if(P&&P[k]!=null){const x=Math.round((L[k]-P[k])*10)/10;if(x)d=` <small class="${x*g>0?"up":"dw"}">${x>0?"+":""}${fix(x)}</small>`}
+    return `<li><span>${n}</span><span><b>${fix(L[k])}${u?" "+u:""}</b>${d}</span></li>`}).join("")}
+$("bcAdd").addEventListener("click",()=>{const t=today(),c=S.weights.find(x=>x.date===t)||{};$("bcForm").innerHTML=BC.map(([k,n,u])=>`<label>${n}${u?" ("+u+")":""}<input type="number" inputmode="decimal" step="0.1" data-bc="${k}" value="${c[k]??""}"></label>`).join("");openPop("popB")});
+$("bcSave").addEventListener("click",()=>{const o={date:today()};document.querySelectorAll("[data-bc]").forEach(i=>{const v=num(i.value);if(v!=null&&!isNaN(v))o[i.dataset.bc]=v});
+  if(!o.kg||o.kg<30||o.kg>300){toast("Pon el peso");return}S.weights=S.weights.filter(x=>x.date!==o.date);S.weights.push(o);save();renderProg();closePop($("popB"));toast("Datos de la báscula guardados")});
+function renderProg(){renderBC();const w=[...S.weights].sort((a,b)=>a.date<b.date?-1:1);const ws=weekStart();const thisW=S.sessions.filter(s=>s.date>=ws).length;
   const diff=w.length>1?w[w.length-1].kg-w[0].kg:null;
   $("stats").innerHTML=`<div class="stat"><span class="big">${thisW}/${gymDays().length||3}</span><small>esta semana</small></div><div class="stat"><span class="big">${S.sessions.length}</span><small>sesiones</small></div><div class="stat"><span class="big">${diff==null?"–":(diff>0?"+":"")+fix(diff)}</span><small>kg desde el inicio</small></div>`;
   $("wList").innerHTML=w.length?w.slice().reverse().slice(0,8).map(x=>`<li><span>${fmtD(x.date)}</span><span><b>${fix(x.kg)} kg</b> <button class="x" data-wd="${x.date}" aria-label="Borrar">Borrar</button></span></li>`).join(""):'<li class="empty">Añade tu primer peso para ver la tendencia.</li>';
@@ -536,7 +555,7 @@ function draw(){const w=[...S.weights].sort((a,b)=>a.date<b.date?-1:1).slice(-20
   svg.innerHTML=grid+lab+`<polyline points="${pts}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`+w.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.kg)}" r="4" fill="var(--card)" stroke="var(--blue)" stroke-width="2.5"/>`).join("")}
 const ro=new ResizeObserver(draw);ro.observe(svg);
 $("wAdd").addEventListener("click",()=>{const v=num($("wIn").value);if(v==null||v<30||v>300){toast("Escribe un peso válido en kg");return}
-  const t=today();S.weights=S.weights.filter(x=>x.date!==t);S.weights.push({date:t,kg:v});$("wIn").value="";save();renderProg();toast("Peso guardado")});
+  const t=today(),old=S.weights.find(x=>x.date===t)||{};S.weights=S.weights.filter(x=>x.date!==t);S.weights.push({...old,date:t,kg:v});$("wIn").value="";save();renderProg();toast("Peso guardado")});
 $("wList").addEventListener("click",ev=>{const b=ev.target.closest("[data-wd]");if(!b)return;S.weights=S.weights.filter(x=>x.date!==b.dataset.wd);save();renderProg()});
 document.querySelector("nav").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
