@@ -104,6 +104,7 @@ input:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--blue)
 .list li:first-child{border-top:0}
 .list .x{background:none;border:0;color:var(--mute);font:inherit;cursor:pointer;min-height:32px;padding:0 6px}
 .empty{color:var(--mute);font-size:14px;text-align:center;padding:16px 0}
+.refs{padding-left:20px;font-size:13px;line-height:1.45}.refs li{margin:4px 0}.refs a{color:var(--blue)}.plan sup{font-size:10px;color:var(--mute)}
 .plan h2{font-size:28px;margin:6px 0 8px}
 .plan p,.plan li{font-size:15px}
 .plan ul{padding-left:20px;margin:6px 0}
@@ -229,47 +230,65 @@ nav button.on{color:var(--blue)}:root[data-theme=dark] nav button.on{color:#8fb0
 </section>
 <section class="view plan" id="v-plan">
   <div class="card">
-    <h2>El plan: 3 cuerpos completos por semana</h2>
-    <p>Con 3 días, entrenar todo el cuerpo cada sesión es lo que más rinde: cada músculo recibe estímulo 3 veces por semana. Se alternan los días 1, 2 y 3.</p>
+    <h2>El plan: cuerpo completo, 3 días por semana</h2>
+    <p>La OMS recomienda trabajar la fuerza de todos los grupos musculares al menos 2 días por semana, y el ACSM aconseja a quien empieza 2–3 días por semana. Las sesiones van rotando: Día 1 → 2 → 3 → 4 → 1…<sup>1,2</sup></p>
     <div class="week" id="week"></div>
-    <p class="note">Toca un día para ponerlo o quitarlo; puedes marcar los que quieras. Las rutinas van en bucle: al terminar una sesión toca la siguiente (1 → 2 → 3 → 1…), vayas los días que vayas.</p><p class="note" id="weekWarn" style="color:var(--red);font-weight:600"></p>
+    <p class="note">Toca un día para ponerlo o quitarlo; puedes marcar los que quieras. Al terminar una sesión toca la siguiente, vayas los días que vayas.</p><p class="note" id="weekWarn" style="color:var(--red);font-weight:600"></p>
   </div>
   <div class="card">
     <h2>Cuidar la espalda (microdiscectomía L5-S1, 2010)</h2>
-    <p>Han pasado muchos años desde la operación, pero L5-S1 es el disco que más carga soporta. El plan prioriza fortalecer el tronco y evitar la carga sobre la columna y la flexión de la zona lumbar con peso.</p>
+    <p>Las guías recomiendan hacer ejercicio con dolor lumbar y no prohíben ningún tipo concreto (NICE)<sup>3</sup>. Tras la cirugía de disco, los programas de ejercicio reducen el dolor y la discapacidad y ningún ensayo ha visto que aumenten las reoperaciones (Cochrane)<sup>4</sup>.</p>
     <ul>
-      <li><b>Fuera del plan:</b> sentadillas, peso muerto, zancadas, prensa, buenos días, abdominales tipo crunch y cualquier peso sobre los hombros.</li>
-      <li><b>Regla general:</b> máquinas con respaldo y apoyos, nada de doblar la espalda con carga y abdomen firme en cada repetición.</li>
-      <li><b>Para:</b> si notas dolor que baja por la pierna, hormigueo o dolor que dura al día siguiente.</li>
-      <li>Enseña el plan a tu traumatólogo o fisioterapeuta antes de empezar. Él conoce tu caso y puede quitar o añadir ejercicios.</li>
+      <li><b>Por prudencia, no por una guía,</b> el plan deja fuera los ejercicios con carga sobre la columna o flexión lumbar con peso: sentadillas, peso muerto, zancadas, prensa, buenos días y crunch. Usa máquinas con respaldo y abdomen firme.</li>
+      <li><b>Para y consulta</b> si el dolor baja por debajo de la rodilla, notas hormigueo o falta de fuerza en la pierna, o el dolor dura al día siguiente.</li>
+      <li><b>Urgencias de inmediato</b> si aparece adormecimiento entre las piernas o alrededor del ano, dificultad para orinar o para controlar la orina o las heces, o cambios en la erección: son signos de síndrome de cola de caballo (NHS)<sup>5</sup>.</li>
+      <li>Enseña el plan a tu traumatólogo o fisioterapeuta: conoce tu caso y puede quitar o añadir ejercicios.</li>
     </ul>
   </div>
   <div class="card">
     <h2>Cada sesión (55–65 min)</h2>
     <ul>
       <li><b>Calentamiento, 6–8 min:</b> bici o remo suave y 1 serie ligera del primer ejercicio.</li>
-      <li><b>Fuerza, 40 min:</b> 6 ejercicios, 3 series de 10–15 repeticiones, dejando 2 en reserva. Sin forzar al fallo.</li>
-      <li><b>Cardio, 10–15 min:</b> lo que indica cada día. El Día 4 son 30 min de cinta al empezar. Es lo que más ayuda con el peso sin restar al músculo.</li>
+      <li><b>Fuerza, 40 min:</b> 6 ejercicios, 3 series. El ACSM propone 8–12 repeticiones para empezar; tú haces 10–15, con algo menos de peso<sup>2</sup>. Deja 1–2 repeticiones en reserva: llegar al fallo no da más músculo ni más fuerza<sup>6</sup>.</li>
+      <li><b>Cardio:</b> la OMS recomienda 150–300 min a la semana de actividad moderada; cuentan la piscina, la cinta, la bici y caminar rápido<sup>1</sup>.</li>
     </ul>
   </div>
   <div class="card">
     <h2>Cómo progresar</h2>
-    <p>Haz siempre 10–15 repeticiones; en la app solo apuntas el peso. Cuando las 3 series a 15 te salgan fáciles y con buena técnica, sube el peso lo mínimo (2,5 kg en máquina, 1–2 kg en mancuernas) y vuelve a empezar por 10.</p>
-    <p>Semanas 1–2: aprende la técnica con pesos cómodos. Cada 6–8 semanas, una semana más suave (mitad de series).</p>
+    <p>Cuando hagas 1–2 repeticiones más de las previstas (las 3 series a 15) con buena técnica, sube el peso un 2–10 %, lo mínimo de la máquina (2,5 kg) o de las mancuernas (1–2 kg), y vuelve a empezar por 10 (ACSM)<sup>2</sup>.</p>
+    <p>Las 2 primeras semanas, aprende la técnica con pesos cómodos.</p>
   </div>
   <div class="card">
-    <h2>Fuera del gym, lo que mueve la báscula</h2>
+    <h2>Fuera del gym</h2>
     <ul>
-      <li><b>Pasos:</b> 7.000–10.000 al día, sobre todo los días sin gym.</li>
-      <li><b>Proteína:</b> unos 1,6 g por kg de peso al día, repartida en 3–4 comidas.</li>
-      <li><b>Comida:</b> un déficit moderado (comer algo menos, no mucho menos) para perder 0,25–0,5 kg por semana.</li>
-      <li><b>Sueño:</b> 7–8 horas; sin él, cuesta más recuperar y controlar el hambre.</li>
+      <li><b>Pasos:</b> en menores de 60 años, el beneficio sobre la mortalidad sigue aumentando hasta unos 8.000–10.000 pasos al día<sup>7</sup>.</li>
+      <li><b>Proteína:</b> unos 1,6 g por kg de peso al día; a partir de ahí, la proteína no aporta más músculo al entrenar fuerza<sup>8</sup>. Si tienes algún problema de riñón, consúltalo antes.</li>
+      <li><b>Peso:</b> NICE pone como máximo perder 0,5–1 kg por semana<sup>9</sup>. Con comer algo menos, sin dietas extremas, basta.</li>
+      <li><b>Sueño:</b> 7 horas o más (Academia Americana de Medicina del Sueño)<sup>10</sup>.</li>
     </ul>
-    <p class="note">Orientación general, no consejo médico. Si tienes alguna lesión o condición de salud, consúltalo antes.</p>
+    <p class="note">Orientación general basada en guías, no sustituye al consejo de tu médico.</p>
+  </div>
+  <div class="card">
+    <h2>Fuentes</h2>
+    <ol class="refs">
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/" target="_blank" rel="noopener">OMS 2020: guías de actividad física y sedentarismo (Bull et al., Br J Sports Med)</a></li>
+      <li><a href="https://pubmed.ncbi.nlm.nih.gov/19204579/" target="_blank" rel="noopener">ACSM 2009: modelos de progresión en el entrenamiento de fuerza</a></li>
+      <li><a href="https://www.nice.org.uk/guidance/ng59" target="_blank" rel="noopener">NICE NG59: dolor lumbar y ciática en mayores de 16 años</a></li>
+      <li><a href="https://pubmed.ncbi.nlm.nih.gov/24627325/" target="_blank" rel="noopener">Cochrane 2014: rehabilitación tras cirugía de disco lumbar (Oosterhuis et al.)</a></li>
+      <li><a href="https://www.kch.nhs.uk/wp-content/uploads/2024/09/4139-Cauda-equina-syndrome-patient-Info-2024-v6_FINAL.pdf" target="_blank" rel="noopener">NHS King's College Hospital: síndrome de cola de caballo, signos de alarma</a></li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9068575/" target="_blank" rel="noopener">Grgic et al. 2022: entrenar al fallo frente a no llegar al fallo (metaanálisis)</a></li>
+      <li><a href="https://pubmed.ncbi.nlm.nih.gov/35247352/" target="_blank" rel="noopener">Paluch et al. 2022, Lancet Public Health: pasos diarios y mortalidad</a></li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/" target="_blank" rel="noopener">Morton et al. 2018, Br J Sports Med: proteína y entrenamiento de fuerza (metaanálisis)</a></li>
+      <li><a href="https://nice.org.uk/guidance/cg189/ifp/chapter/How-much-weight-should-you-lose" target="_blank" rel="noopener">NICE CG189: cuánto peso perder</a></li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/" target="_blank" rel="noopener">AASM y SRS 2015: horas de sueño recomendadas en adultos</a></li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11531034/" target="_blank" rel="noopener">Hsu et al. 2024, Sports Health: natación y columna lumbar (revisión narrativa)</a></li>
+      <li><a href="https://www.elsevier.es/es-revista-neurologia-295-pdf-download-S0025775300716320" target="_blank" rel="noopener">Consenso SEEDO 2000: % de grasa corporal normal</a></li>
+      <li><a href="https://www.manualslib.com/manual/1091481/Tanita-Dc-360.html?page=20" target="_blank" rel="noopener">Tanita: rangos de agua corporal y grasa visceral</a></li>
+    </ol>
   </div>
   <div class="card">
     <h2>Tenerla en el iPhone</h2>
-    <p>Abre este enlace en Safari, toca Compartir y elige “Añadir a pantalla de inicio”. Tendrás un icono como cualquier app. Tus registros se guardan en tu cuenta de Claude si has iniciado sesión, y siempre también en el teléfono.</p>
+    <p>Abre <b>http://192.168.1.131/local/gym/index.html</b> en Safari (fuera de casa, con Tailscale activado), toca Compartir y elige «Añadir a pantalla de inicio». Tus registros se guardan en Home Assistant y en el teléfono.</p>
   </div>
 </section>
 </main>
@@ -290,11 +309,11 @@ nav button.on{color:var(--blue)}:root[data-theme=dark] nav button.on{color:#8fb0
     <div class="ptop"><div><h2>Piscina</h2><p class="pnote" id="pMsg"></p></div><span class="big pcount" id="pCount">0/20</span></div>
     <div class="pbar"><i id="pBar"></i></div>
     <div class="prow"><label class="pmin"><input id="pMin" type="number" inputmode="numeric" min="1" max="300" placeholder="Min" aria-label="Minutos nadando hoy"><span>min</span></label><button class="btn pbtn" id="pBtn">Hoy he ido a la piscina</button></div>
-    <p class="pnote">Mejor crol o espalda. Braza con cuidado: con la cabeza fuera del agua se arquea la zona lumbar.</p>
+    <p class="pnote">Mejor crol o espalda: en la braza y la mariposa es donde más se arquea la zona lumbar (revisión de Hsu et al. 2024, en nadadores de competición).</p>
     <p class="pnote" id="pLast"></p>
   </div></div>
 <div class="sheet pop" id="popT" role="dialog" aria-modal="true" aria-label="Cinta de correr"><div class="box tread"><button class="close" data-x style="float:right;margin-left:10px" aria-label="Cerrar">×</button>
-    <div class="ptop"><div><h2>Cinta</h2><p class="note" style="margin:2px 0 0">Apunta lo que hagas en la cinta. Mejor caminar rápido o con algo de inclinación que correr; si molesta la zona lumbar, para.</p></div><div class="hc"><span class="big" id="tWeek" style="font-size:36px">0</span><small>min esta semana</small></div></div>
+    <div class="ptop"><div><h2>Cinta</h2><p class="note" style="margin:2px 0 0">Apunta lo que hagas en la cinta. Caminar rápido cuenta como actividad moderada para la OMS. Si molesta la zona lumbar, para.</p></div><div class="hc"><span class="big" id="tWeek" style="font-size:36px">0</span><small>min esta semana</small></div></div>
     <div class="trow"><label><input id="tMin" type="number" inputmode="numeric" min="1" step="1" placeholder="Minutos" aria-label="Minutos"><span>min</span></label><label><input id="tKm" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Km" aria-label="Kilómetros"><span>km</span></label></div>
     <button class="btn" id="tBtn">Apuntar hoy</button>
     <ul class="list" id="tList" style="margin-top:10px"></ul>
@@ -323,30 +342,30 @@ const PLAN={
  {id:"legext",n:"Extensión de cuádriceps en máquina",s:3,r:[12,15],rest:60,t:"Espalda bien apoyada en el respaldo; sube en 1 s, baja en 2 s."},
  {id:"dbbench",n:"Press banca con mancuernas",s:3,r:[8,12],rest:90,t:"Pies apoyados, zona lumbar en posición natural sin arquear de más. Baja controlado."},
  {id:"dbrow",n:"Remo con mancuerna apoyado en banco",s:3,r:[10,12],rest:60,t:"Rodilla y mano en el banco para que la espalda no cargue; tira del codo hacia la cadera. Peso por brazo."},
- {id:"legcurl",n:"Curl femoral sentado en máquina",s:3,r:[10,12],rest:60,t:"Mejor sentado que tumbado: así no arqueas la zona lumbar."},
+ {id:"legcurl",n:"Curl femoral sentado en máquina",s:3,r:[10,12],rest:60,t:"Por prudencia, sentado en vez de tumbado: la zona lumbar queda apoyada."},
  {id:"mshoulder",n:"Press de hombro en máquina con respaldo",s:3,r:[10,12],rest:60,t:"Espalda pegada al respaldo todo el rato; sin carga sobre la columna como con mancuernas de pie."},
  {id:"birddog",n:"Bird dog (perro de caza)",s:3,r:[6,8],rest:45,t:"A cuatro patas, estira brazo y pierna contrarios sin mover la pelvis; aguanta 8–10 s. Repeticiones por lado."}]},
 "2":{name:"Día 2",focus:"Glúteo sin carga en la columna, tirón vertical y empuje inclinado. Cardio: 12 min de elíptica a ritmo que te deje hablar con esfuerzo.",ex:[
  {id:"bridge",n:"Puente de glúteo en el suelo",s:3,r:[12,15],rest:60,t:"Sube hasta alinear rodilla, cadera y hombro, sin arquear la zona lumbar. Empieza sin peso."},
  {id:"lat",n:"Jalón al pecho",s:3,r:[10,12],rest:75,t:"Sentado y con los muslos bien sujetos; pecho arriba, lleva la barra a la clavícula. Sin echarte atrás."},
  {id:"incline",n:"Press inclinado en máquina",s:3,r:[10,12],rest:75,t:"Banco a 30°; controla la bajada 2 segundos."},
- {id:"abduct",n:"Abducción de cadera en máquina",s:3,r:[12,15],rest:45,t:"Espalda apoyada; abre las piernas despacio. Trabaja el glúteo medio, que estabiliza la pelvis."},
- {id:"face",n:"Face pull en polea",s:3,r:[12,15],rest:45,t:"Cuerda a la altura de la cara, separa las manos al final. Buena para la postura."},
+ {id:"abduct",n:"Abducción de cadera en máquina",s:3,r:[12,15],rest:45,t:"Espalda apoyada; abre las piernas despacio. Trabaja el glúteo medio."},
+ {id:"face",n:"Face pull en polea",s:3,r:[12,15],rest:45,t:"Cuerda a la altura de la cara, separa las manos al final."},
  {id:"deadbug",n:"Dead bug",s:3,r:[8,10],rest:45,t:"Zona lumbar pegada al suelo; repeticiones por lado, lentas."}]},
-"3":{name:"Día 3",focus:"Piernas en máquina, remo con apoyo y brazos. Cardio: 15 min de cinta caminando rápido con poca inclinación (3–6 %).",ex:[
+"3":{name:"Día 3",focus:"Piernas en máquina, remo con apoyo y brazos. Cardio: 15 min de cinta caminando rápido.",ex:[
  {id:"legext",n:"Extensión de cuádriceps en máquina",s:3,r:[12,15],rest:60,t:"Espalda bien apoyada en el respaldo; sube en 1 s, baja en 2 s."},
  {id:"chestrow",n:"Remo en máquina con apoyo en el pecho",s:3,r:[10,12],rest:75,t:"El pecho apoyado en el soporte descarga la zona lumbar. Junta los omóplatos al final."},
  {id:"chest",n:"Press de pecho en máquina",s:3,r:[10,12],rest:75,t:"Espalda pegada al respaldo; empuja sin arquear la zona lumbar."},
- {id:"legcurl",n:"Curl femoral sentado en máquina",s:3,r:[10,12],rest:60,t:"Mejor sentado que tumbado: así no arqueas la zona lumbar."},
+ {id:"legcurl",n:"Curl femoral sentado en máquina",s:3,r:[10,12],rest:60,t:"Por prudencia, sentado en vez de tumbado: la zona lumbar queda apoyada."},
  {id:"curltri",n:"Curl bíceps + extensión tríceps en polea",s:3,r:[12,15],rest:45,t:"Superserie: un ejercicio tras otro sin descanso. Anota el peso del curl. Abdomen firme, sin balancearte."},
  {id:"sideplank",n:"Plancha lateral",s:3,r:[15,30],u:"s",rest:45,t:"Apoyo en antebrazo; empieza con las rodillas en el suelo si cuesta. Segundos por lado."}]},
-"4":{name:"Día 4",focus:"Cinta + pecho y hombro. Empieza con 30 min de cinta caminando rápido con algo de inclinación (3–6 %) y apúntalo en el botón Cinta. Después, la fuerza.",ex:[
+"4":{name:"Día 4",focus:"Cinta + pecho y hombro. Empieza con 30 min de cinta caminando rápido y apúntalo en el botón Cinta. Después, la fuerza.",ex:[
  {id:"chest",n:"Press de pecho en máquina",s:3,r:[10,12],rest:75,t:"Espalda pegada al respaldo; empuja sin arquear la zona lumbar."},
  {id:"incline",n:"Press inclinado en máquina",s:3,r:[10,12],rest:75,t:"Banco a 30°; controla la bajada 2 segundos."},
  {id:"pecdeck",n:"Aperturas en máquina (contractor)",s:3,r:[12,15],rest:60,t:"Espalda apoyada; cierra los brazos delante del pecho sin bloquear codos y vuelve despacio."},
  {id:"mshoulder",n:"Press de hombro en máquina con respaldo",s:3,r:[10,12],rest:60,t:"Espalda pegada al respaldo todo el rato; sin carga sobre la columna como con mancuernas de pie."},
  {id:"latraise",n:"Elevaciones laterales sentado",s:3,r:[12,15],rest:45,t:"Sentado en banco con respaldo y mancuernas ligeras; sube los brazos hasta la altura de los hombros, sin balancearte."},
- {id:"face",n:"Face pull en polea",s:3,r:[12,15],rest:45,t:"Cuerda a la altura de la cara, separa las manos al final. Equilibra el trabajo de pecho y cuida la postura."}]}
+ {id:"face",n:"Face pull en polea",s:3,r:[12,15],rest:45,t:"Cuerda a la altura de la cara, separa las manos al final. Trabaja la parte de atrás del hombro, que compensa los empujes de pecho."}]}
 };
 const SEAT=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="8" rx="3" class="eqf"/>`,
  LN=(a,b,c,d,w)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="eqs" stroke-width="${w||5}"/>`,
@@ -383,7 +402,7 @@ mshoulder:{lin:1,eq:SEAT(66,104,56)+LN(70,106,70,40,8)+LN(94,112,94,134),
 birddog:{eq:MAT,
  a:{h:[138,78],f:[[124,86,124,110,124,132],[70,88,70,132,40,132]],c:[[124,86,70,88],[124,86,124,110,124,132],[70,88,70,132,40,132]]},
  b:{h:[138,78],f:[[124,86,146,84,170,82],[70,88,40,86,10,84]],c:[[124,86,70,88],[124,86,124,110,124,132],[70,88,70,132,40,132]]},m:["M150 104 Q164 94 170 92","M44 120 Q24 104 14 96"],
- mu:"Músculos profundos del tronco y glúteo",how:["A cuatro patas: manos bajo los hombros, rodillas bajo las caderas.","Estira a la vez un brazo hacia delante y la pierna contraria hacia atrás.","Aguanta 8–10 s sin que la pelvis se mueva, vuelve y cambia de lado."],back:"Es uno de los ejercicios más recomendados para espaldas operadas. No subas la pierna por encima de la cadera."},
+ mu:"Músculos profundos del tronco y glúteo",how:["A cuatro patas: manos bajo los hombros, rodillas bajo las caderas.","Estira a la vez un brazo hacia delante y la pierna contraria hacia atrás.","Aguanta 8–10 s sin que la pelvis se mueva, vuelve y cambia de lado."],back:"Trabaja el tronco sin cargar la columna con peso. No subas la pierna por encima de la cadera."},
 bridge:{eq:MAT,
  a:{h:[30,124],c:[[44,126,92,128],[48,128,68,131,88,132],[92,128,118,100,132,131,142,132]]},
  b:{h:[30,124],c:[[44,126,87,104.5],[48,128,68,131,88,132],[87,104.5,124.4,97.9,132,131,142,132]]},m:["M74 120 L80 104"],
@@ -399,7 +418,7 @@ incline:{eq:SEAT(76,104,40)+LN(90,108,56,48,8)+LN(96,112,96,134),
 abduct:{eq:`<rect x="78" y="42" width="44" height="46" rx="4" class="eqf" opacity=".5"/>`+SEAT(66,90,68)+LN(100,98,100,134),
  a:{h:[100,30],c:[[84,48,116,48],[100,46,100,86],[90,88,110,88],[84,48,80,70,82,90],[116,48,120,70,118,90],[90,88,90,102,90,132],[110,88,110,102,110,132]],t:[["pad",81,102],["pad",119,102]]},
  b:{h:[100,30],c:[[84,48,116,48],[100,46,100,86],[90,88,110,88],[84,48,80,70,82,90],[116,48,120,70,118,90],[90,88,72,102,70,132],[110,88,128,102,130,132]],t:[["pad",63,102],["pad",137,102]]},m:["M78 118 L58 118","M122 118 L142 118"],
- mu:"Glúteo medio (estabiliza la pelvis)",how:["Siéntate con la espalda apoyada y las almohadillas por fuera de las rodillas.","Abre las piernas despacio todo lo que puedas.","Aguanta 1 s y cierra en 2 s, sin dejar que las placas choquen."],back:"Un glúteo medio fuerte ayuda a que la pelvis no cargue la zona lumbar. Mantén la espalda pegada al respaldo."},
+ mu:"Glúteo medio (estabiliza la pelvis)",how:["Siéntate con la espalda apoyada y las almohadillas por fuera de las rodillas.","Abre las piernas despacio todo lo que puedas.","Aguanta 1 s y cierra en 2 s, sin dejar que las placas choquen."],back:"Mantén la espalda pegada al respaldo y abre las piernas despacio."},
 face:{lin:1,eq:`<rect x="166" y="10" width="12" height="124" rx="3" class="eqf"/><circle cx="168" cy="46" r="5" class="eqs" fill="none" stroke-width="3"/>`+LN(10,134,190,134,3),
  a:{h:[84,26],c:[[82,40,84,88],[84,88,76,110,72,132,82,133],[84,88,94,110,90,132,100,133],[82,44,112,46,140,46]],t:[["rope",140,46,168,46]]},
  b:{h:[84,26],c:[[82,40,84,88],[84,88,76,110,72,132,82,133],[84,88,94,110,90,132,100,133],[82,44,70,34,96,30]],t:[["rope",96,30,168,46]]},m:["M138 34 L106 26"],
@@ -422,7 +441,7 @@ curltri:{eq:`<rect x="166" y="10" width="12" height="124" rx="3" class="eqf"/><c
  mu:"Bíceps y tríceps",how:["Curl: polea baja, codos pegados al cuerpo, sube la barra o cuerda hasta el pecho y baja en 2 s.","Sin descanso, tríceps: polea alta, codos pegados, empuja hacia abajo hasta estirar los brazos.","Eso es 1 serie. Descansa y repite."],back:"De pie con las rodillas algo flexionadas y abdomen firme. Si tienes que balancearte para subir, baja el peso."},
 sideplank:{eq:MAT,
  a:{h:[154,82],c:[[30,130,90,110,140,92],[140,92,140,132,166,132],[140,92,118,100,98,104]]},m:[],
- mu:"Laterales del abdomen, tronco y glúteo medio",how:["De lado, apoyado en el antebrazo con el codo bajo el hombro.","Sube la cadera hasta que el cuerpo forme una línea recta.","Aguanta el tiempo marcado y cambia de lado. Más fácil: con las rodillas apoyadas."],back:"Muy recomendable para la espalda. Mantén la cadera alta; si se hunde, para y descansa."}
+ mu:"Laterales del abdomen, tronco y glúteo medio",how:["De lado, apoyado en el antebrazo con el codo bajo el hombro.","Sube la cadera hasta que el cuerpo forme una línea recta.","Aguanta el tiempo marcado y cambia de lado. Más fácil: con las rodillas apoyadas."],back:"Trabaja el tronco sin peso añadido. Mantén la cadera alta; si se hunde, para y descansa."}
 };
 const BASE=`<path d="M50 32 L34 34 Q26 36 24 44 L28 60 L34 90 L34 104 L50 108 Z"/><path d="M24 42 Q18 46 18 60 L19 80 L26 80 L28 58 Z"/><path d="M19 80 L16 110 L21 112 L26 80 Z"/><ellipse cx="18" cy="117" rx="3.5" ry="6"/><path d="M34 104 Q31 120 33 142 L45 142 Q48 124 50 108 Z"/><path d="M33 144 L37 184 L45 184 L46 144 Z"/><path d="M36 184 L35 192 L47 192 L45 184 Z"/>`;
 const MUS={f:{pecu:"M49 40 L36 40 Q30 44 30.6 47.5 L49 47.5 Z",pec:"M30.6 47.3 L49 47.3 L49 56 Q36 58 31 52 Z",delt:"M34 35 Q25 37 24 46 Q26 52 29 52 Q30 42 36 39 Z",bic:"M24 55 Q20 62 20 74 L25 76 Q28 65 28 56 Z",abs:"M49 61 L41 61 L41 96 Q44 100 49 100 Z",obl:"M39 61 L32 63 L34 90 L39 94 Z",quad:"M35 110 Q32 124 35 138 L44 138 Q47 122 48 112 Z"},
