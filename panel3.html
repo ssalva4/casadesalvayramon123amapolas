@@ -837,6 +837,7 @@ body:not(.at-home) .main{padding-bottom:84px!important}
 #cos3 .k b{display:block;font-size:34px;font-weight:600;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
 #cos3 .k span{font-size:13.5px;color:#6e6e73;font-weight:500}
 #cos3 .rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;flex:1;min-height:0}
+@media (max-width:900px){ #cos3{flex:none} #cos3 .sum{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))} #cos3 .sum .k:first-child{grid-column:1/-1} #cos3 .sum .k{padding:12px 12px;border-radius:20px;min-width:0} #cos3 .k b{font-size:22px} #cos3 .k span,#cos3 .k small{font-size:12px} #cos3 .rooms{grid-template-columns:1fr;flex:none} #cos3 .rm{border-radius:20px;padding:14px} #cos3 .msel button{width:26px;height:26px} }
 #cos3 .rm{background:#fff;border-radius:26px;padding:16px 18px;box-shadow:0 6px 20px rgba(0,0,0,.05);display:flex;flex-direction:column;gap:10px;min-height:0}
 #cos3 .rm .hd{display:flex;align-items:center;gap:10px}
 #cos3 .rm .hd .q{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none}
@@ -2723,6 +2724,19 @@ html.idlew .app{translate:var(--ix,0px) var(--iy,0px);transition:translate 6s ea
 .tl.radio2 .rtm button.on{background:#1c1c1e;color:#fff}
 .tl.radio2 .rsl{color:var(--muted)!important}
 @media (max-width:900px){ .hg.rs .tl.tv.tvs,.hg.rs .tl.clk.bigclk,.hg.rd .tl.radio2{grid-column:1/3;grid-row:span 2} }
+@media (max-width:900px){   /* Toda la casa en el iPhone: 3 columnas, botones más pequeños, sin tele */
+  html.room-casa .hg.hcasa{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:112px;gap:9px}
+  html.room-casa .hg.hcasa .tl{border-radius:20px;padding:6px 5px;gap:2px}
+  html.room-casa .hg.hcasa .tl .ti{width:28px;height:28px;margin-bottom:2px}
+  html.room-casa .hg.hcasa .tl b{font-size:13.5px;letter-spacing:-.2px;white-space:normal;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+  html.room-casa .hg.hcasa .tl small{font-size:11.5px;white-space:normal;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  html.room-casa .hg.hcasa .tl .tv2{font-size:24px}
+  html.room-casa .hg.hcasa .tl.clk{padding:4px}
+  html.room-casa .hg.hcasa .tl.casa .rm{gap:3px;padding:0 2px}html.room-casa .hg.hcasa .tl.casa .rm div{font-size:11.5px}html.room-casa .hg.hcasa .tl.casa .rm b{font-size:15px}
+  html.room-casa .hg.hcasa .tl.wxt b{font-size:24px}html.room-casa .hg.hcasa .tl.wxt .ti{width:34px;height:34px}
+  html.room-casa .pills{flex-wrap:wrap;gap:7px;overflow:visible}html.room-casa .pl{font-size:14px;padding:6px 11px;gap:5px}html.room-casa .pl svg{width:18px;height:18px}
+  html.room-casa .h3t h2{font-size:32px}
+}
 @media (max-width:900px){
   .hg{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:170px}
   .tl.tv.wide{grid-column:1/3;grid-row:span 2}
@@ -2789,13 +2803,8 @@ renderHome = function(){
   const box = $("home"); if (!box || tab !== "hom") return;
   if (!$("hgA")){   // esqueleto una vez: así el vídeo de la tele no se reinicia en cada refresco
     box.innerHTML = `<div class="h3t"><h2>Mi casa</h2><span id="h3time"></span></div><div id="h3pills"></div>
-      <div class="hg"><div id="hgA" style="display:contents"></div>
-        <div class="tl tv wide" id="tvTile" role="button" tabindex="0" aria-label="Ver la tele"><video id="tvMini" muted playsinline autoplay preload="none"></video><img id="tvMiniLogo" alt=""><span class="tvb"><b id="tvMiniN"></b><small id="tvMiniS"></small></span></div>
-        <div id="hgB" style="display:contents"></div></div>`;
-    $("tvTile").addEventListener("click", () => {   // un toque: sonido sí/no; para ir a Entretenimiento está su icono arriba
-      const v = $("tvMini");
-      if (v && v.dataset.src && !v.dataset.err){ v.muted = !v.muted; if (!v.muted){ v.volume = 1; const pr = v.play(); if (pr) pr.catch(() => {}); } syncMini(); return; }
-      show("ent"); setTimeout(() => { const pb = $("screen").querySelector("[data-play]"); if (pb && !tvOn && !ytOn) pb.click(); }, 300); });
+      <div class="hg hcasa"><div id="hgA" style="display:contents"></div>
+        <div id="hgB" style="display:contents"></div></div>`;   // Toda la casa: sin tarjeta de la tele (se usa en el iPhone)
   }
   const d = new Date(), w = store.get("p2_wx", null), o = homeTiles(), c = window.__cost || {};
   const R = HOME_ROOMS.map(r => ({r, v: roomTH(r.re)})), Ts = R.map(x => x.v.t).filter(v => !isNaN(v)), Hs = R.map(x => x.v.h).filter(v => !isNaN(v));
@@ -2816,8 +2825,8 @@ renderHome = function(){
   const wxT = w && w.current ? `<button class="tl wxt" data-go="cli"><span class="ti">${wx(w.current.weather_code, w.current.is_day)}</span><b>${Math.round(w.current.temperature_2m)}°</b><small>${wxText(w.current.weather_code)}</small></button>` : T("", "sun", "Tiempo", "—", 'data-go="cli"');
   const agT = `<button class="tl ag" data-go="pla"><span class="ah">${d.toLocaleDateString("es-ES", {weekday:"long", day:"numeric"})}</span>${homeEv.evs.slice(0, 3).map(e => `<span class="ev"><em>${evWhen(e)}</em>${esc(e.summary || "")}</span>`).join("") || '<span class="ev" style="color:var(--muted)">Sin planes hoy ni mañana</span>'}</button>`;
   const eurT = `<button class="tl eur" data-go="cos"><span class="ti" style="color:#e0a400">${tsvg("eur")}</span><b>${c.mes != null ? eur(c.mes) : "—"}</b><small>luz de ${d.toLocaleDateString("es-ES", {month:"long"})}</small></button>`;
-  $("hgA").innerHTML = `<div class="tl clk">${analogClock()}</div>${o.ac_salon || ""}${o.ac_dormitorio || ""}${wxT}${T("", "sun", "Buenos días", "Escena", 'data-scr="script.buenos_dias"')}`;
-  $("hgB").innerHTML = `${casa}${o.nt_salon || ""}${o.nt_dormitorio || ""}${T("", "door", "Adiós", "Apaga todo", 'data-scr="script.adios"')}${o.dh_dormitorio || ""}${o.dh_bano || ""}`;
+  $("hgA").innerHTML = `<div class="tl clk">${analogClock()}</div>${wxT}${casa}${o.ac_salon || ""}${o.ac_dormitorio || ""}${T("", "sun", "Buenos días", "Escena", 'data-scr="script.buenos_dias"')}`;
+  $("hgB").innerHTML = `${o.nt_salon || ""}${o.nt_dormitorio || ""}${T("", "door", "Adiós", "Apaga todo", 'data-scr="script.adios"')}${o.dh_dormitorio || ""}${o.dh_bano || ""}`;
   syncMini();
 };
 /* la tele del Inicio: el último canal que viste, en directo y sin sonido */
