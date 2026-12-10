@@ -46,7 +46,19 @@ body{padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-righ
 #sync:empty{display:none}
 #sync button{font:inherit;font-size:15px;color:#fff;background:var(--lav-t);border:0;border-radius:999px;padding:8px 16px;margin-top:4px;pointer-events:auto}
 #sync.big{top:0;bottom:0;background:rgba(242,242,247,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;pointer-events:auto}
+/* modo noche rojo, como los iPads: negro y rojo tenue cuando no se toca */
+#red{position:fixed;left:0;top:0;right:0;bottom:0;z-index:50;background:#000;display:none;-webkit-box-orient:vertical;flex-direction:column;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;text-align:center}
+#red.show{display:-webkit-box;display:flex}
+#red .in{opacity:.4}
+#red .nt{font-size:30vmin;font-weight:200;letter-spacing:-.05em;line-height:.9;font-variant-numeric:tabular-nums;color:#c2190e}
+#red .nd{font-size:5vmin;font-weight:500;color:#7a0f08;margin-top:2vmin}
+#red .nr{display:-webkit-box;display:flex;-webkit-box-pack:center;justify-content:center;margin-top:6vmin;color:#8c1209}
+#red .nr div{margin:0 5vmin}
+#red .nr small{display:block;font-size:3vmin;letter-spacing:.12em;text-transform:uppercase;color:#5e0b05;font-weight:700;margin-bottom:1vmin}
+#red .nr b{font-size:8vmin;font-weight:300}
+html.rd,html.rd body{background:#000}
 @media (orientation:landscape){
+  #red .nt{font-size:40vmin}
   body{padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px)}
   .g{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));grid-gap:8px}
   .tl{border-radius:22px}
@@ -67,6 +79,8 @@ body{padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-righ
   <div class="tl" id="lPow"><span class="ti" data-i="bulb"></span><b>Luz</b><small id="lPowS">—</small><input type="range" id="lRange" min="1" max="100" step="1" aria-label="Brillo"></div>
 </div>
 <div id="sync">Conectando…</div>
+<div id="red"><div class="in"><div class="nt" id="rT">--:--</div><div class="nd" id="rD"></div>
+  <div class="nr"><div><small>Temperatura</small><b id="rTe">—</b></div><div><small>Humedad</small><b id="rHu">—</b></div></div></div></div>
 
 <script>
 "use strict";
@@ -146,6 +160,7 @@ function render(){
   var br = attr(E.luz, "brightness"), pct = br ? Math.max(1, Math.round(br / 2.55)) : 0;
   $("lPowS").textContent = lav ? "Sin conexión" : !lon ? "Apagada" : (dragging ? $("lRange").value : pct) + " %" + (fin ? " · " + Math.max(0, Math.ceil((fin - Date.now()) / 60000)) + " min" : "");
   $("lRange").style.display = lon ? "" : "none"; if (!dragging) $("lRange").value = pct || 100;
+  if (wasRed === null && S["input_datetime.rojo_desde"]) syncRed(); else paintRed();
 }
 setInterval(function(){ if (S[E.timer] && S[E.timer].state === "active") render(); }, 30000);
 
@@ -165,6 +180,27 @@ $("lPow").onclick = function(ev){ if (ev.target === R) return; call("light", st(
 R.addEventListener("click", function(ev){ ev.stopPropagation(); });
 R.addEventListener("input", function(){ dragging = true; render(); });
 R.addEventListener("change", function(){ dragging = false; call("light", "turn_on", {entity_id:E.luz, brightness_pct:+this.value}); });
+
+/* ---- modo noche rojo (mismo horario que los iPads, en Home Assistant) ---- */
+var IDLE = 2 * 60000, lastAct = Date.now(), wasRed = null;
+function hm(id, def){ var v = st(id); return v && /^\d\d:\d\d/.test(v) ? v.slice(0, 5) : def; }
+function inRed(){ var d = new Date(), n = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  var from = hm("input_datetime.rojo_desde", "23:00"), we = d.getDay() === 0 || d.getDay() === 6;
+  var to = we ? hm("input_datetime.rojo_hasta_fin_de_semana", "09:30") : hm("input_datetime.rojo_hasta_laborables", "08:00");
+  return from > to ? (n >= from || n < to) : (n >= from && n < to); }
+function showRed(on){ $("red").className = on ? "show" : ""; document.documentElement.className = on ? "rd" : ""; if (on) paintRed(); }
+function paintRed(){ if ($("red").className !== "show") return; var d = new Date();
+  $("rT").textContent = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); $("rD").textContent = $("date").textContent;
+  $("rTe").textContent = $("thT").textContent; $("rHu").textContent = $("thH").textContent; }
+function syncRed(){ var r = inRed(), shown = $("red").className === "show";
+  if (r && wasRed === false) showRed(true);                     /* al empezar la franja */
+  else if (!r && shown) showRed(false);                         /* al terminar, pantalla normal */
+  else if (r && !shown && Date.now() - lastAct > IDLE) showRed(true);   /* de noche, al dejar de tocar */
+  wasRed = r; paintRed(); }
+["touchstart", "mousedown"].forEach(function(k){ document.addEventListener(k, function(){ lastAct = Date.now(); }, true); });
+$("red").addEventListener("click", function(ev){ ev.stopPropagation(); lastAct = Date.now(); showRed(false); });
+$("red").addEventListener("touchend", function(ev){ ev.preventDefault(); lastAct = Date.now(); showRed(false); });
+setInterval(syncRed, 5000);
 
 /* ---- arranque ---- */
 (function(){ var m = /[?&]code=([^&]+)/.exec(location.search);
