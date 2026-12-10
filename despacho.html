@@ -14,6 +14,7 @@
 html,body{margin:0;height:100%;background:var(--bgp);color:var(--ink);font-family:-apple-system,"SF Pro Text",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none}
 body{padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 10px);overflow:hidden}
 .g{height:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));grid-gap:10px}
+.two{display:-webkit-box;display:flex;width:100%;-webkit-box-pack:center;justify-content:space-around}.two>div{display:-webkit-box;display:flex;-webkit-box-orient:vertical;flex-direction:column;-webkit-box-align:center;align-items:center;min-width:0}
 .ck{grid-column:1/3}#tile-i{grid-column:1/3}
 .ck .tv2{font-size:26vmin!important;font-weight:300!important;letter-spacing:-.04em}
 .tl{position:relative;background:var(--tl);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center;min-width:0;min-height:0;overflow:hidden;color:var(--tl-t);cursor:pointer;-webkit-transition:-webkit-transform .12s,background .2s;transition:transform .12s,background .2s}
@@ -48,7 +49,7 @@ html.rd,html.rd body{background:#000}
 @media (orientation:landscape){
   #red .nt{font-size:40vmin}
   body{padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px)}
-  .g{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1.25fr 1fr;grid-gap:8px}
+  .g{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.45fr);grid-template-rows:1.25fr 1fr;grid-gap:8px}
   .ck{grid-column:1/4}#tile-i{grid-column:auto}
   .ck .tv2{font-size:40vmin!important}
   .tl{border-radius:22px}
@@ -60,7 +61,7 @@ html.rd,html.rd body{background:#000}
   <div class="tl w ck" id="tile-c"><div class="tv2" id="clock">--:--</div></div>
   <div class="tl" id="aPow"><span class="ti" data-i="fan"></span><div class="tv2" id="tWant">—</div><small id="aPowS">—</small></div>
   <div class="tl" id="lPow"><span class="ti" data-i="bulb"></span><b>Luz</b><small id="lPowS">—</small></div>
-  <div class="tl w" id="tile-i"><span class="ti" data-i="therm" style="color:#f0a020"></span><div class="tv2" id="thT">—</div><small><span id="thH">—</span> humedad</small></div>
+  <div class="tl w" id="tile-i"><div class="two"><div><span class="ti" data-i="therm" style="color:#f0a020"></span><div class="tv2" id="thT">—</div><small>Temperatura</small></div><div><span class="ti" data-i="drop" style="color:#3b7fc4"></span><div class="tv2" id="thH">—</div><small>Humedad</small></div></div></div>
 </div>
 <div id="sync">Conectando…</div>
 <div id="red"><div class="in"><div class="nt" id="rT">--:--</div>
