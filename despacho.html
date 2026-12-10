@@ -18,6 +18,9 @@ body{padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset
 .top h1{font-size:30px;margin:0;font-weight:800;letter-spacing:-.5px}
 #clock{font-size:30px;font-weight:300;font-variant-numeric:tabular-nums}
 #date{font-size:14px;color:var(--mute);margin:-6px 4px 10px}
+.th{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;background:var(--card);border-radius:22px;padding:10px 16px;margin-bottom:12px}
+.th span{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;margin-right:22px}.th svg{margin-right:4px}.th b{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+.th .thl{font-size:17px;font-weight:700;margin-right:auto}
 .card{background:var(--card);border-radius:22px;padding:14px;margin-bottom:12px}
 .hd{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:justify;justify-content:space-between;margin-bottom:10px}
 .hd h2{font-size:20px;margin:0;font-weight:700}
@@ -50,8 +53,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;heigh
 @media (orientation:landscape){
   body{padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 10px) 8px calc(env(safe-area-inset-left) + 10px);height:100vh;overflow:hidden}
   .top{margin:0 4px 6px}.top h1{font-size:24px}#clock{font-size:26px}
-  #date{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 13px);-webkit-transform:translateX(-50%);transform:translateX(-50%);margin:0;font-size:14px}
-  .cards{display:grid;grid-template-columns:1.15fr 1fr 1fr;grid-gap:8px;height:calc(100vh - env(safe-area-inset-top) - 70px)}
+  .th{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 4px);-webkit-transform:translateX(-50%);transform:translateX(-50%);background:none;padding:0;margin:0}.th .thl{display:none}.th b{font-size:26px}.th span{margin:0 9px}
+  #date{display:none}
+  .cards{display:grid;grid-template-columns:1.15fr 1fr 1fr;grid-gap:8px;height:calc(100vh - env(safe-area-inset-top) - 62px)}
   .card{margin:0;padding:10px;display:-webkit-box;display:flex;-webkit-box-orient:vertical;flex-direction:column}
   .hd{margin-bottom:8px;-webkit-flex-wrap:wrap;flex-wrap:wrap}.hd h2{font-size:17px;margin-right:6px}.hd .st{font-size:12px}
   .card .row,.card .lrow{grid-template-columns:1fr;-webkit-box-flex:1;flex:1}
@@ -66,15 +70,15 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;heigh
 <body>
 <div class="top"><h1>Despacho</h1><span id="clock">--:--</span></div>
 <div id="date"></div>
+<div class="th"><span class="thl">Interior</span><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8822f" stroke-width="2.2" stroke-linecap="round"><path d="M14 14.5V5a2 2 0 0 0-4 0v9.5a4 4 0 1 0 4 0z"/></svg><b id="thT">—</b></span><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3b7fc4" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><b id="thH">—</b></span></div>
 
 <div class="cards">
 <div class="card" id="cAire">
-  <div class="hd"><h2>Aire dormitorio</h2><span class="st" id="aSt">—</span></div>
+  <div class="hd"><h2>Aire</h2><span class="st" id="aSt">—</span></div>
   <div class="row">
     <button class="big" id="aPow"><b id="aPowB">—</b><small id="aPowS">Toca para encender</small></button>
     <div class="temp"><button id="tDn" aria-label="Bajar">−</button><div><b id="tWant">—</b><small>deseada</small></div><button id="tUp" aria-label="Subir">+</button></div>
   </div>
-  <div class="meas"><span>Dormitorio <b id="mT">—</b></span><span>Humedad <b id="mH">—</b></span></div>
 </div>
 
 <div class="card" id="cDh">
@@ -83,7 +87,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;heigh
 </div>
 
 <div class="card" id="cLuz">
-  <div class="hd"><h2>Luz despacho</h2><span class="st" id="lSt">—</span></div>
+  <div class="hd"><h2>Luz</h2><span class="st" id="lSt">—</span></div>
   <div class="lrow">
     <button class="big" id="lPow"><b id="lPowB">—</b><small id="lPowS"></small></button>
     <div class="bri" id="lBri"><input type="range" id="lRange" min="1" max="100" step="1" aria-label="Brillo"><span id="lPct"></span></div>
@@ -150,7 +154,7 @@ function render(){
   $("aPowB").textContent = av ? "Sin conexión" : on ? (MODE[a] || a) : "Apagado"; $("aPowS").textContent = on ? "Toca para apagar" : "Toca para encender";
   $("aSt").textContent = st("input_boolean.noche_dormitorio") === "on" ? "Modo noche" : "";
   var w = parseFloat(st(E.want)); $("tWant").textContent = isNaN(w) ? "—" : n1(w) + "°";
-  var t = parseFloat(st(E.temp)), h = parseFloat(st(E.hum)); $("mT").textContent = isNaN(t) ? "—" : n1(t) + "°"; $("mH").textContent = isNaN(h) ? "—" : Math.round(h) + " %";
+  var t = parseFloat(st(E.temp)), h = parseFloat(st(E.hum)); $("thT").textContent = isNaN(t) ? "—" : n1(t) + "°"; $("thH").textContent = isNaN(h) ? "—" : Math.round(h) + " %";
   /* deshumidificador */
   var fz = st(E.fz) === "on", lk = st(E.lk) === "on", run = st(E.dh) === "on", mode = fz ? "fz" : lk ? "lk" : "auto";
   [].forEach.call($("dSeg").children, function(x){ var m = x.getAttribute("data-m"); x.className = m === mode ? "sel " + (m === "auto" ? "au" : m) : ""; });
