@@ -13,7 +13,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bgp);color:var(--ink);font-family:-apple-system,"SF Pro Text",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none}
 body{padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 10px);overflow:hidden}
-.g{height:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));grid-gap:10px}
+.g{height:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));grid-gap:10px}
+.ck{grid-column:1/3}#tile-i{grid-column:1/3}
+.ck .tv2{font-size:26vmin!important;font-weight:300!important;letter-spacing:-.04em}
 .tl{position:relative;background:var(--tl);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center;min-width:0;min-height:0;overflow:hidden;color:var(--tl-t);cursor:pointer;-webkit-transition:-webkit-transform .12s,background .2s;transition:transform .12s,background .2s}
 .tl:active{-webkit-transform:scale(.96);transform:scale(.96)}
 .tl .ti{width:38px;height:38px;margin-bottom:6px;color:#6e6e73}
@@ -27,21 +29,7 @@ body{padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-righ
 .tl.on.lt{background:#fff4d6;color:#9a6a00}.tl.on.lt .ti{color:#f0a020}.tl.on.lt small{color:#a8700f}
 .tl.w{background:#fff;cursor:default}.tl.w:active{-webkit-transform:none;transform:none}
 .tl.w .tv2{font-size:44px;font-weight:400}
-.rm{width:100%;padding:0 8px}
-.rm div{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin:5px 0}
-.rm div span{display:flex;align-items:center}.rm svg{width:18px;height:18px;margin-right:4px;flex:none}
-.rm b{font-size:21px;font-weight:500;color:#000;display:inline;font-variant-numeric:tabular-nums}
-.tp{display:flex;align-items:center;justify-content:space-between;width:100%}
-.tp button{width:40px;height:40px;border-radius:20px;border:0;background:#fff;color:var(--ink);font-size:26px;font-weight:500;line-height:1;padding:0;cursor:pointer;flex:none}
-.tp button:active{opacity:.6}
-.tp div{min-width:0;-webkit-box-flex:1;flex:1;padding:0 2px}
-#tWant{font-size:30px}
-#tile-t{cursor:default}#tile-t:active{-webkit-transform:none;transform:none}
-.tl input[type=range]{-webkit-appearance:none;width:92%;height:30px;background:transparent;margin:4px 0 0}
-.tl input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:rgba(154,106,0,.22)}
-.tl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:13px;background:#fff;margin-top:-9px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .tl.na{opacity:.45;pointer-events:none}
-.tl.dim .ti{opacity:.6}
 #sync{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 2px);text-align:center;font-size:12px;color:var(--muted);pointer-events:none}
 #sync:empty{display:none}
 #sync button{font:inherit;font-size:15px;color:#fff;background:var(--lav-t);border:0;border-radius:999px;padding:8px 16px;margin-top:4px;pointer-events:auto}
@@ -60,23 +48,19 @@ html.rd,html.rd body{background:#000}
 @media (orientation:landscape){
   #red .nt{font-size:40vmin}
   body{padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px)}
-  .g{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));grid-gap:8px}
+  .g{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1.25fr 1fr;grid-gap:8px}
+  .ck{grid-column:1/4}#tile-i{grid-column:auto}
+  .ck .tv2{font-size:40vmin!important}
   .tl{border-radius:22px}
 }
 </style>
 </head>
 <body>
 <div class="g">
-  <div class="tl w" id="tile-c"><div class="tv2" id="clock">--:--</div><small id="date"></small></div>
-  <div class="tl w" id="tile-i"><b style="margin-bottom:4px">Interior</b><div class="rm">
-    <div><span><svg viewBox="0 0 24 24" fill="none" stroke="#f0a020" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V4a2 2 0 1 0-4 0v10.8a4 4 0 1 0 4 0z"/></svg>Temp.</span><b id="thT">—</b></div>
-    <div><span><svg viewBox="0 0 24 24" fill="none" stroke="#3b7fc4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Hum.</span><b id="thH">—</b></div></div></div>
-  <div class="tl" id="aPow"><span class="ti" data-i="fan"></span><b>Aire</b><small id="aPowS">—</small></div>
-  <div class="tl" id="tile-t"><small style="margin:0 0 6px">Deseada</small><div class="tp"><button id="tDn" aria-label="Bajar">−</button><div class="tv2" id="tWant">—</div><button id="tUp" aria-label="Subir">+</button></div></div>
-  <div class="tl" data-m="auto"><span class="ti" data-i="drop"></span><b>Deshum. auto</b><small>—</small></div>
-  <div class="tl" data-m="fz"><span class="ti" data-i="bolt"></span><b>Forzado</b><small>—</small></div>
-  <div class="tl" data-m="lk"><span class="ti" data-i="lock"></span><b>Bloqueado</b><small>—</small></div>
-  <div class="tl" id="lPow"><span class="ti" data-i="bulb"></span><b>Luz</b><small id="lPowS">—</small><input type="range" id="lRange" min="1" max="100" step="1" aria-label="Brillo"></div>
+  <div class="tl w ck" id="tile-c"><div class="tv2" id="clock">--:--</div></div>
+  <div class="tl" id="aPow"><span class="ti" data-i="fan"></span><div class="tv2" id="tWant">—</div><small id="aPowS">—</small></div>
+  <div class="tl" id="lPow"><span class="ti" data-i="bulb"></span><b>Luz</b><small id="lPowS">—</small></div>
+  <div class="tl w" id="tile-i"><span class="ti" data-i="therm" style="color:#f0a020"></span><div class="tv2" id="thT">—</div><small><span id="thH">—</span> humedad</small></div>
 </div>
 <div id="sync">Conectando…</div>
 <div id="red"><div class="in"><div class="nt" id="rT">--:--</div>
@@ -93,6 +77,7 @@ var TI = {
   drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" fill="currentColor"/>',
   bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/>',
   lock:'<rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  therm:'<path d="M14 14.8V4a2 2 0 1 0-4 0v10.8a4 4 0 1 0 4 0z"/>',
   bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'};
 [].forEach.call(document.querySelectorAll("[data-i]"), function(x){ x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + TI[x.getAttribute("data-i")] + '</svg>'; });
 var S = {}, ws = null, msgId = 1, pend = {}, auth = null, retryT = null;
@@ -105,7 +90,7 @@ function setAuth(a){ auth = a; try{ if (a) localStorage.setItem(AK, JSON.stringi
 
 /* ---- reloj ---- */
 function tick(){ var d = new Date(); $("clock").textContent = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
-  var t = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][d.getDay()] + " " + d.getDate(); $("date").textContent = t.charAt(0).toUpperCase() + t.slice(1); }
+  }
 tick(); setInterval(tick, 10000);
 
 /* ---- inicio de sesión en Home Assistant ---- */
@@ -139,47 +124,21 @@ var E_SET = {}; Object.keys(E).forEach(function(k){ E_SET[E[k]] = 1; });
 
 /* ---- pintar ---- */
 function render(){
-  /* aire */
   var a = st(E.aire), on = a && a !== "off" && a !== "unavailable", av = a === "unavailable" || a === null;
   var noche = st("input_boolean.noche_dormitorio") === "on";
   $("aPow").className = "tl" + (av ? " na" : on ? " on" : "");
-  $("aPowS").textContent = av ? "Sin conexión" : (on ? (MODE[a] || a) : "Apagado") + (noche ? " · noche" : "");
+  $("aPowS").textContent = av ? "Sin conexión" : "Aire · " + (on ? (MODE[a] || a) : "apagado") + (noche ? " · noche" : "");
   var w = parseFloat(st(E.want)); $("tWant").textContent = isNaN(w) ? "—" : n1(w) + "°";
-  $("tile-t").className = "tl" + (on ? " on" : "");
   var t = parseFloat(st(E.temp)), h = parseFloat(st(E.hum)); $("thT").textContent = isNaN(t) ? "—" : n1(t) + "°"; $("thH").textContent = isNaN(h) ? "—" : Math.round(h) + " %";
-  /* deshumidificador */
-  var fz = st(E.fz) === "on", lk = st(E.lk) === "on", mode = fz ? "fz" : lk ? "lk" : "auto";
-  var dst = st(E.dh) === "unavailable" ? "Sin conexión" : st(E.dh) === "on" ? "Secando" : "En espera";
-  [].forEach.call(document.querySelectorAll("[data-m]"), function(x){ var m = x.getAttribute("data-m"), sel = m === mode;
-    x.className = "tl" + (sel ? (m === "auto" ? " on" : " " + m) : " dim");
-    x.querySelector("small").textContent = sel ? dst : "Toca para elegir"; });
-  /* luz */
   var l = st(E.luz), lon = l === "on", lav = l === "unavailable" || l === null;
   $("lPow").className = "tl" + (lav ? " na" : lon ? " on lt" : "");
-  var tm = S[E.timer], fin = tm && tm.state === "active" && tm.attributes && tm.attributes.finishes_at ? Date.parse(tm.attributes.finishes_at) : 0;
-  var br = attr(E.luz, "brightness"), pct = br ? Math.max(1, Math.round(br / 2.55)) : 0;
-  $("lPowS").textContent = lav ? "Sin conexión" : !lon ? "Apagada" : (dragging ? $("lRange").value : pct) + " %" + (fin ? " · " + Math.max(0, Math.ceil((fin - Date.now()) / 60000)) + " min" : "");
-  $("lRange").style.display = lon ? "" : "none"; if (!dragging) $("lRange").value = pct || 100;
+  $("lPowS").textContent = lav ? "Sin conexión" : lon ? "Encendida" : "Apagada";
   if (wasRed === null && S["input_datetime.rojo_desde"]) syncRed(); else paintRed();
 }
-setInterval(function(){ if (S[E.timer] && S[E.timer].state === "active") render(); }, 30000);
 
 /* ---- acciones ---- */
 $("aPow").onclick = function(){ var a = st(E.aire); call("climate", a && a !== "off" ? "turn_off" : "turn_on", {entity_id:E.aire}); };
-function stepT(d){ var v = parseFloat(st(E.want)); if (isNaN(v)) return; var mn = attr(E.want, "min"), mx = attr(E.want, "max"), sp = attr(E.want, "step") || 0.5;
-  v = Math.round((v + d * sp) * 10) / 10; if (mn != null && v < mn) v = mn; if (mx != null && v > mx) v = mx;
-  S[E.want].state = String(v); render(); call("input_number", "set_value", {entity_id:E.want, value:v}); }
-$("tDn").onclick = function(){ stepT(-1); }; $("tUp").onclick = function(){ stepT(1); };
-[].forEach.call(document.querySelectorAll("[data-m]"), function(x){ x.onclick = function(){ var m = x.getAttribute("data-m");
-  if (m === "auto"){ call("input_boolean", "turn_off", {entity_id:[E.fz, E.lk]}); }
-  else if (m === "fz"){ call("input_boolean", "turn_on", {entity_id:E.fz}); }
-  else { call("input_boolean", "turn_on", {entity_id:E.lk}); } }; });
-var dragging = false, R = $("lRange");
-$("lPow").onclick = function(ev){ if (ev.target === R) return; call("light", st(E.luz) === "on" ? "turn_off" : "turn_on", {entity_id:E.luz}); };
-["touchstart","mousedown"].forEach(function(k){ R.addEventListener(k, function(ev){ ev.stopPropagation(); dragging = true; }); });
-R.addEventListener("click", function(ev){ ev.stopPropagation(); });
-R.addEventListener("input", function(){ dragging = true; render(); });
-R.addEventListener("change", function(){ dragging = false; call("light", "turn_on", {entity_id:E.luz, brightness_pct:+this.value}); });
+$("lPow").onclick = function(){ call("light", st(E.luz) === "on" ? "turn_off" : "turn_on", {entity_id:E.luz}); };
 
 /* ---- modo noche rojo (mismo horario que los iPads, en Home Assistant) ---- */
 var IDLE = 2 * 60000, lastAct = Date.now(), wasRed = null;
