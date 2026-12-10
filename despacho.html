@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Despacho">
+<title>Despacho</title>
+<style>
+/* Pensado para el iPhone 6 Plus (iOS 12, Safari 12): sin ?. ni ??, sin gap en flex */
+:root{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--mute:#8e8e93;--line:#e5e5ea;--on:#5b4fd6;--heat:#e8822f;--cool:#3b7fc4;--dry:#1f9e91;--fz:#e8a21f;--red:#d63a3a}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f2f2f7;--mute:#8e8e93;--line:#38383a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"SF Pro Text",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none}
+body{padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 12px)}
+.top{display:-webkit-box;display:flex;-webkit-box-align:baseline;align-items:baseline;-webkit-box-pack:justify;justify-content:space-between;margin:2px 4px 10px}
+.top h1{font-size:30px;margin:0;font-weight:800;letter-spacing:-.5px}
+#clock{font-size:30px;font-weight:300;font-variant-numeric:tabular-nums}
+#date{font-size:14px;color:var(--mute);margin:-6px 4px 10px}
+.card{background:var(--card);border-radius:22px;padding:14px;margin-bottom:12px}
+.hd{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:justify;justify-content:space-between;margin-bottom:10px}
+.hd h2{font-size:20px;margin:0;font-weight:700}
+.hd .st{font-size:14px;color:var(--mute)}
+.row{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px}
+.big{border:0;border-radius:18px;background:var(--line);color:var(--ink);font:inherit;padding:14px 8px;text-align:center;cursor:pointer;min-height:96px}
+.big b{display:block;font-size:20px;font-weight:700}
+.big small{display:block;font-size:13px;color:var(--mute);margin-top:3px}
+.big.on{background:var(--on);color:#fff}.big.on small{color:rgba(255,255,255,.85)}
+.big.heat{background:var(--heat)}.big.cool{background:var(--cool)}.big.dry{background:var(--dry)}
+.big:active{opacity:.7}
+.temp{display:grid;grid-template-columns:52px 1fr 52px;grid-gap:6px;-webkit-box-align:center;align-items:center;background:var(--line);border-radius:18px;padding:8px;min-height:96px}
+.temp button{width:52px;height:52px;border-radius:26px;border:0;background:var(--card);color:var(--ink);font-size:28px;font-weight:600;line-height:1;cursor:pointer}
+.temp button:active{opacity:.6}
+.temp div{text-align:center}.temp div b{display:block;font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}.temp div small{font-size:12px;color:var(--mute)}
+.meas{display:-webkit-box;display:flex;margin-top:10px;font-size:15px;color:var(--mute)}.meas span{margin-right:16px}.meas b{color:var(--ink);font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;grid-gap:6px;background:var(--line);border-radius:16px;padding:4px}
+.seg button{border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:600;padding:14px 4px;cursor:pointer}
+.seg button.sel{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.seg button.sel.fz{background:var(--fz);color:#fff}.seg button.sel.lk{background:var(--red);color:#fff}.seg button.sel.au{background:var(--dry);color:#fff}
+.lrow{display:grid;grid-template-columns:1fr;grid-gap:10px}
+input[type=range]{-webkit-appearance:none;width:100%;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:17px;background:var(--on);margin-top:-12px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.bri{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center}.bri span{width:56px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+#sync{text-align:center;font-size:13px;color:var(--mute);margin-top:4px}
+#sync button{font:inherit;color:var(--on);background:none;border:0;text-decoration:underline;padding:0}
+.off{opacity:.45;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="top"><h1>Despacho</h1><span id="clock">--:--</span></div>
+<div id="date"></div>
+
+<div class="card" id="cAire">
+  <div class="hd"><h2>Aire dormitorio</h2><span class="st" id="aSt">—</span></div>
+  <div class="row">
+    <button class="big" id="aPow"><b id="aPowB">—</b><small id="aPowS">Toca para encender</small></button>
+    <div class="temp"><button id="tDn" aria-label="Bajar">−</button><div><b id="tWant">—</b><small>deseada</small></div><button id="tUp" aria-label="Subir">+</button></div>
+  </div>
+  <div class="meas"><span>Dormitorio <b id="mT">—</b></span><span>Humedad <b id="mH">—</b></span></div>
+</div>
+
+<div class="card" id="cDh">
+  <div class="hd"><h2>Deshumidificador</h2><span class="st" id="dSt">—</span></div>
+  <div class="seg" id="dSeg"><button data-m="auto">Auto</button><button data-m="fz">Forzado</button><button data-m="lk">Bloqueado</button></div>
+</div>
+
+<div class="card" id="cLuz">
+  <div class="hd"><h2>Luz despacho</h2><span class="st" id="lSt">—</span></div>
+  <div class="lrow">
+    <button class="big" id="lPow"><b id="lPowB">—</b><small id="lPowS"></small></button>
+    <div class="bri" id="lBri"><input type="range" id="lRange" min="1" max="100" step="1" aria-label="Brillo"><span id="lPct"></span></div>
+  </div>
+</div>
+
+<div id="sync">Conectando…</div>
+
+<script>
+"use strict";
+var HA = location.origin, CID = HA + "/", RED = HA + location.pathname, AK = "desp_auth";
+var E = {aire:"climate.aire_dormitorio", want:"input_number.temp_deseada_dormitorio", temp:"sensor.sensor_dormitorio_temperatura", hum:"sensor.sensor_dormitorio_humedad",
+  dh:"switch.deshumidificador", fz:"input_boolean.deshum_dormitorio_forzado", lk:"input_boolean.deshumidificador_bloqueado", luz:"light.luz_despacho", timer:"timer.despacho_apagado"};
+var MODE = {heat:"Calor", cool:"Frío", dry:"Seco", fan_only:"Ventilador", auto:"Auto", off:"Apagado"};
+var S = {}, ws = null, msgId = 1, pend = {}, auth = null, retryT = null;
+function $(id){ return document.getElementById(id); }
+function st(id){ return S[id] ? S[id].state : null; }
+function attr(id, a){ return S[id] && S[id].attributes ? S[id].attributes[a] : undefined; }
+function n1(v){ return (Math.round(v * 10) / 10).toLocaleString("es-ES", {minimumFractionDigits:1, maximumFractionDigits:1}); }
+try{ auth = JSON.parse(localStorage.getItem(AK)); }catch(e){}
+function setAuth(a){ auth = a; try{ if (a) localStorage.setItem(AK, JSON.stringify(a)); else localStorage.removeItem(AK); }catch(e){} }
+
+/* ---- reloj ---- */
+function tick(){ var d = new Date(); $("clock").textContent = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  var t = d.toLocaleDateString("es-ES", {weekday:"long", day:"numeric", month:"long"}); $("date").textContent = t.charAt(0).toUpperCase() + t.slice(1); }
+tick(); setInterval(tick, 10000);
+
+/* ---- inicio de sesión en Home Assistant ---- */
+function login(){ location.href = HA + "/auth/authorize?response_type=code&client_id=" + encodeURIComponent(CID) + "&redirect_uri=" + encodeURIComponent(RED) + "&state=desp"; }
+function form(o){ return Object.keys(o).map(function(k){ return encodeURIComponent(k) + "=" + encodeURIComponent(o[k]); }).join("&"); }
+function tokReq(p){ p.client_id = CID;
+  return fetch(HA + "/auth/token", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:form(p)}).then(function(r){
+    if (r.status === 400 || r.status === 401 || r.status === 403) throw new Error("login"); if (!r.ok) throw new Error("net"); return r.json(); }); }
+function token(){ if (!auth || !auth.refresh) return Promise.reject(new Error("login"));
+  if (auth.access && auth.exp > Date.now() + 60000) return Promise.resolve(auth.access);
+  return tokReq({grant_type:"refresh_token", refresh_token:auth.refresh}).then(function(t){ setAuth({access:t.access_token, exp:Date.now() + t.expires_in * 1000, refresh:auth.refresh}); return auth.access; }); }
+function msg(t, btn){ $("sync").innerHTML = t + (btn ? ' · <button id="lg">Conectar con Home Assistant</button>' : ""); if (btn) $("lg").onclick = login; }
+
+/* ---- conexión permanente (WebSocket) ---- */
+function connect(){ clearTimeout(retryT);
+  token().then(function(tk){
+    try{ if (ws) ws.close(); }catch(e){}
+    ws = new WebSocket(HA.replace(/^http/, "ws") + "/api/websocket");
+    ws.onmessage = function(ev){ var m = JSON.parse(ev.data);
+      if (m.type === "auth_required") ws.send(JSON.stringify({type:"auth", access_token:tk}));
+      else if (m.type === "auth_ok"){ msg(""); send({type:"get_states"}).then(function(r){ S = {}; r.forEach(function(s){ S[s.entity_id] = s; }); render(); });
+        send({type:"subscribe_events", event_type:"state_changed"}); }
+      else if (m.type === "auth_invalid"){ setAuth(auth ? {access:null, exp:0, refresh:auth.refresh} : null); ws.close(); }
+      else if (m.type === "event" && m.event && m.event.data){ var d = m.event.data; if (d.new_state) S[d.entity_id] = d.new_state; else delete S[d.entity_id]; if (E_SET[d.entity_id]) render(); }
+      else if (m.type === "result" && pend[m.id]){ var p = pend[m.id]; delete pend[m.id]; if (m.success) p.ok(m.result); else p.ko(m.error); } };
+    ws.onclose = function(){ msg("Sin conexión con casa · reintentando…"); retryT = setTimeout(connect, 5000); };
+  }).catch(function(e){ if (e && e.message === "login"){ setAuth(null); msg("Hay que conectar este iPhone una vez", true); } else { msg("Sin conexión con casa · reintentando…"); retryT = setTimeout(connect, 8000); } }); }
+function send(o){ return new Promise(function(ok, ko){ if (!ws || ws.readyState !== 1){ ko(new Error("net")); return; } o.id = msgId++; pend[o.id] = {ok:ok, ko:ko}; ws.send(JSON.stringify(o)); }); }
+function call(domain, service, data){ return send({type:"call_service", domain:domain, service:service, service_data:data}).catch(function(){ msg("No se pudo enviar la orden"); setTimeout(function(){ msg(""); }, 3000); }); }
+var E_SET = {}; Object.keys(E).forEach(function(k){ E_SET[E[k]] = 1; });
+
+/* ---- pintar ---- */
+function render(){
+  /* aire */
+  var a = st(E.aire), on = a && a !== "off" && a !== "unavailable", av = a === "unavailable" || a === null;
+  $("cAire").className = "card" + (av ? " off" : "");
+  var b = $("aPow"); b.className = "big" + (on ? " on " + (a === "heat" ? "heat" : a === "cool" ? "cool" : a === "dry" ? "dry" : "") : "");
+  $("aPowB").textContent = av ? "Sin conexión" : on ? (MODE[a] || a) : "Apagado"; $("aPowS").textContent = on ? "Toca para apagar" : "Toca para encender";
+  $("aSt").textContent = st("input_boolean.noche_dormitorio") === "on" ? "Modo noche" : "";
+  var w = parseFloat(st(E.want)); $("tWant").textContent = isNaN(w) ? "—" : n1(w) + "°";
+  var t = parseFloat(st(E.temp)), h = parseFloat(st(E.hum)); $("mT").textContent = isNaN(t) ? "—" : n1(t) + "°"; $("mH").textContent = isNaN(h) ? "—" : Math.round(h) + " %";
+  /* deshumidificador */
+  var fz = st(E.fz) === "on", lk = st(E.lk) === "on", run = st(E.dh) === "on", mode = fz ? "fz" : lk ? "lk" : "auto";
+  [].forEach.call($("dSeg").children, function(x){ var m = x.getAttribute("data-m"); x.className = m === mode ? "sel " + (m === "auto" ? "au" : m) : ""; });
+  $("dSt").textContent = st(E.dh) === "unavailable" ? "Sin conexión" : run ? "Secando" : "En espera";
+  /* luz */
+  var l = st(E.luz), lon = l === "on", lav = l === "unavailable" || l === null;
+  $("cLuz").className = "card" + (lav ? " off" : "");
+  $("lPow").className = "big" + (lon ? " on" : ""); $("lPowB").textContent = lav ? "Sin conexión" : lon ? "Encendida" : "Apagada";
+  var tm = S[E.timer], fin = tm && tm.state === "active" && tm.attributes && tm.attributes.finishes_at ? Date.parse(tm.attributes.finishes_at) : 0;
+  $("lPowS").textContent = fin ? "Se apaga en " + Math.max(0, Math.ceil((fin - Date.now()) / 60000)) + " min" : lon ? "Toca para apagar" : "Toca para encender";
+  var br = attr(E.luz, "brightness"), pct = br ? Math.max(1, Math.round(br / 2.55)) : 0;
+  $("lBri").style.display = lon ? "" : "none"; if (!dragging){ $("lRange").value = pct || 100; } $("lPct").textContent = (pct || "") + (pct ? " %" : "");
+  $("lSt").textContent = "";
+}
+setInterval(function(){ if (S[E.timer] && S[E.timer].state === "active") render(); }, 30000);
+
+/* ---- acciones ---- */
+$("aPow").onclick = function(){ var a = st(E.aire); call("climate", a && a !== "off" ? "turn_off" : "turn_on", {entity_id:E.aire}); };
+function stepT(d){ var v = parseFloat(st(E.want)); if (isNaN(v)) return; var mn = attr(E.want, "min"), mx = attr(E.want, "max"), sp = attr(E.want, "step") || 0.5;
+  v = Math.round((v + d * sp) * 10) / 10; if (mn != null && v < mn) v = mn; if (mx != null && v > mx) v = mx;
+  S[E.want].state = String(v); render(); call("input_number", "set_value", {entity_id:E.want, value:v}); }
+$("tDn").onclick = function(){ stepT(-1); }; $("tUp").onclick = function(){ stepT(1); };
+$("dSeg").onclick = function(ev){ var x = ev.target.closest ? ev.target.closest("[data-m]") : null; if (!x) return; var m = x.getAttribute("data-m");
+  if (m === "auto"){ call("input_boolean", "turn_off", {entity_id:[E.fz, E.lk]}); }
+  else if (m === "fz"){ call("input_boolean", "turn_on", {entity_id:E.fz}); }
+  else { call("input_boolean", "turn_on", {entity_id:E.lk}); } };
+$("lPow").onclick = function(){ call("light", st(E.luz) === "on" ? "turn_off" : "turn_on", {entity_id:E.luz}); };
+var dragging = false;
+$("lRange").addEventListener("touchstart", function(){ dragging = true; }); $("lRange").addEventListener("input", function(){ $("lPct").textContent = this.value + " %"; });
+$("lRange").addEventListener("change", function(){ dragging = false; call("light", "turn_on", {entity_id:E.luz, brightness_pct:+this.value}); });
+
+/* ---- arranque ---- */
+(function(){ var m = /[?&]code=([^&]+)/.exec(location.search);
+  if (m){ try{ history.replaceState(null, "", location.pathname); }catch(e){}
+    tokReq({grant_type:"authorization_code", code:decodeURIComponent(m[1])}).then(function(t){ setAuth({access:t.access_token, exp:Date.now() + t.expires_in * 1000, refresh:t.refresh_token}); connect(); })
+      .catch(function(){ msg("No se pudo conectar", true); }); }
+  else if (auth) connect(); else msg("Hay que conectar este iPhone una vez", true);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden && (!ws || ws.readyState > 1)) connect(); });
+})();
+</script>
+</body>
+</html>
