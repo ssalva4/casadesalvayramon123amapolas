@@ -51,11 +51,11 @@ body{padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-righ
 #red.show{display:-webkit-box;display:flex}
 #red .in{opacity:.4}
 #red .nt{font-size:30vmin;font-weight:200;letter-spacing:-.05em;line-height:.9;font-variant-numeric:tabular-nums;color:#c2190e}
-#red .nd{font-size:5vmin;font-weight:500;color:#7a0f08;margin-top:2vmin}
-#red .nr{display:-webkit-box;display:flex;-webkit-box-pack:center;justify-content:center;margin-top:6vmin;color:#8c1209}
-#red .nr div{margin:0 5vmin}
-#red .nr small{display:block;font-size:3vmin;letter-spacing:.12em;text-transform:uppercase;color:#5e0b05;font-weight:700;margin-bottom:1vmin}
-#red .nr b{font-size:8vmin;font-weight:300}
+#red .nr{display:-webkit-box;display:flex;-webkit-box-pack:center;justify-content:center;-webkit-box-align:center;align-items:center;margin-top:5vmin}
+#red .pb{display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;font:inherit;font-size:6.5vmin;font-weight:500;color:#e0230f;background:transparent;border:2px solid #7a0f08;border-radius:999px;padding:1.6vmin 4vmin;margin:0 2vmin;cursor:pointer}
+#red .pb svg{width:1em;height:1em;margin-right:.35em}
+#red .pb.off{color:#6a0d07;border-color:#3a0603}
+#red .th2{font-size:6.5vmin;font-weight:300;color:#b3170d;margin:0 2vmin;white-space:nowrap}
 html.rd,html.rd body{background:#000}
 @media (orientation:landscape){
   #red .nt{font-size:40vmin}
@@ -79,8 +79,8 @@ html.rd,html.rd body{background:#000}
   <div class="tl" id="lPow"><span class="ti" data-i="bulb"></span><b>Luz</b><small id="lPowS">—</small><input type="range" id="lRange" min="1" max="100" step="1" aria-label="Brillo"></div>
 </div>
 <div id="sync">Conectando…</div>
-<div id="red"><div class="in"><div class="nt" id="rT">--:--</div><div class="nd" id="rD"></div>
-  <div class="nr"><div><small>Temperatura</small><b id="rTe">—</b></div><div><small>Humedad</small><b id="rHu">—</b></div></div></div></div>
+<div id="red"><div class="in"><div class="nt" id="rT">--:--</div>
+  <div class="nr"><button class="pb" id="rA"><span data-i="fan"></span><b id="rAt">—</b></button><button class="pb" id="rL"><span data-i="bulb"></span>Luz</button><span class="th2"><span id="rTe">—</span> · <span id="rHu">—</span></span></div></div></div>
 
 <script>
 "use strict";
@@ -190,7 +190,8 @@ function inRed(){ var d = new Date(), n = ("0" + d.getHours()).slice(-2) + ":" +
   return from > to ? (n >= from || n < to) : (n >= from && n < to); }
 function showRed(on){ $("red").className = on ? "show" : ""; document.documentElement.className = on ? "rd" : ""; if (on) paintRed(); }
 function paintRed(){ if ($("red").className !== "show") return; var d = new Date();
-  $("rT").textContent = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); $("rD").textContent = $("date").textContent;
+  $("rT").textContent = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); var a = st(E.aire); $("rA").className = "pb" + (a && a !== "off" && a !== "unavailable" ? "" : " off"); $("rAt").textContent = $("tWant").textContent;
+  $("rL").className = "pb" + (st(E.luz) === "on" ? "" : " off");
   $("rTe").textContent = $("thT").textContent; $("rHu").textContent = $("thH").textContent; }
 function syncRed(){ var r = inRed(), shown = $("red").className === "show";
   if (r && wasRed === false) showRed(true);                     /* al empezar la franja */
@@ -198,8 +199,12 @@ function syncRed(){ var r = inRed(), shown = $("red").className === "show";
   else if (r && !shown && Date.now() - lastAct > IDLE) showRed(true);   /* de noche, al dejar de tocar */
   wasRed = r; paintRed(); }
 ["touchstart", "mousedown"].forEach(function(k){ document.addEventListener(k, function(){ lastAct = Date.now(); }, true); });
-$("red").addEventListener("click", function(ev){ ev.stopPropagation(); lastAct = Date.now(); showRed(false); });
-$("red").addEventListener("touchend", function(ev){ ev.preventDefault(); lastAct = Date.now(); showRed(false); });
+function redTap(ev){ var t = ev.target, b = t.closest ? t.closest(".pb") : null; ev.stopPropagation(); if (ev.cancelable) ev.preventDefault();
+  if (b && b.id === "rA") $("aPow").onclick(); else if (b && b.id === "rL") call("light", st(E.luz) === "on" ? "turn_off" : "turn_on", {entity_id:E.luz});
+  else { lastAct = Date.now(); showRed(false); } }
+var redTouch = false;
+$("red").addEventListener("touchend", function(ev){ redTouch = true; redTap(ev); });
+$("red").addEventListener("click", function(ev){ if (redTouch){ redTouch = false; return; } redTap(ev); });
 setInterval(syncRed, 5000);
 
 /* ---- arranque ---- */
