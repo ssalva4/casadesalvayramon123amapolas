@@ -46,12 +46,28 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;heigh
 #sync{text-align:center;font-size:13px;color:var(--mute);margin-top:4px}
 #sync button{font:inherit;color:var(--on);background:none;border:0;text-decoration:underline;padding:0}
 .off{opacity:.45;pointer-events:none}
+/* Horizontal (iPhone 6 Plus apoyado): las tres tarjetas en una fila */
+@media (orientation:landscape){
+  body{padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 10px) 8px calc(env(safe-area-inset-left) + 10px);height:100vh;overflow:hidden}
+  .top{margin:0 4px 6px}.top h1{font-size:24px}#clock{font-size:26px}
+  #date{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 13px);-webkit-transform:translateX(-50%);transform:translateX(-50%);margin:0;font-size:14px}
+  .cards{display:grid;grid-template-columns:1.15fr 1fr 1fr;grid-gap:8px;height:calc(100vh - env(safe-area-inset-top) - 70px)}
+  .card{margin:0;padding:10px;display:-webkit-box;display:flex;-webkit-box-orient:vertical;flex-direction:column}
+  .hd{margin-bottom:8px;-webkit-flex-wrap:wrap;flex-wrap:wrap}.hd h2{font-size:17px;margin-right:6px}.hd .st{font-size:12px}
+  .card .row,.card .lrow{grid-template-columns:1fr;-webkit-box-flex:1;flex:1}
+  .big{min-height:0;padding:8px}.big b{font-size:18px}
+  .temp{min-height:0;grid-template-columns:46px 1fr 46px;padding:6px}.temp button{width:46px;height:46px}.temp div b{font-size:24px}
+  .meas{margin-top:6px;font-size:13px}.meas span{margin-right:10px}
+  .seg{grid-template-columns:1fr;-webkit-box-flex:1;flex:1}.seg button{font-size:17px}
+  #sync{position:absolute;left:0;right:0;bottom:2px;margin:0;font-size:11px}
+}
 </style>
 </head>
 <body>
 <div class="top"><h1>Despacho</h1><span id="clock">--:--</span></div>
 <div id="date"></div>
 
+<div class="cards">
 <div class="card" id="cAire">
   <div class="hd"><h2>Aire dormitorio</h2><span class="st" id="aSt">—</span></div>
   <div class="row">
@@ -74,6 +90,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;heigh
   </div>
 </div>
 
+</div>
 <div id="sync">Conectando…</div>
 
 <script>
