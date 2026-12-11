@@ -16,8 +16,8 @@ body{padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-righ
 .g{height:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));grid-gap:10px}
 .two{display:-webkit-box;display:flex;width:100%;-webkit-box-pack:center;justify-content:space-around}.two>div{display:-webkit-box;display:flex;-webkit-box-orient:vertical;flex-direction:column;-webkit-box-align:center;align-items:center;min-width:0}
 .ck{grid-column:1/3}
-.ck .tv2 i{font-style:normal}
-.ck .tv2{font-size:31vmin!important;font-weight:300!important;letter-spacing:-.04em}
+.ck .tv2 i{font-style:normal}.ck .tv2 i+span{color:#8f80dd}
+.ck .tv2{font-weight:300!important;letter-spacing:-.04em}
 .tl{position:relative;background:var(--tl);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center;min-width:0;min-height:0;overflow:hidden;color:var(--tl-t);cursor:pointer;-webkit-transition:-webkit-transform .12s,background .2s;transition:transform .12s,background .2s}
 .tl:active{-webkit-transform:scale(.96);transform:scale(.96)}
 .tl .ti{width:38px;height:38px;margin-bottom:6px;color:#6e6e73}
@@ -52,9 +52,24 @@ html.rd,html.rd body{background:#000}
   body{padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px)}
   .g{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr);grid-template-rows:repeat(2,minmax(0,1fr));grid-gap:8px}
   .ck{grid-column:3;grid-row:1/3}
-  .ck .tv2{font-size:44vmin!important;line-height:.92!important;letter-spacing:-.05em}
+  .ck .tv2{line-height:.92!important;letter-spacing:-.05em}
   .ck .tv2 span{display:block}.ck .tv2 i{display:none}
+}
+@media (orientation:landscape) and (max-height:380px){
+  .tl .ti{width:30px;height:30px;margin-bottom:2px}
+  .tl .tv2,.tl.w .tv2{font-size:46px}
+  .tl b{font-size:23px}
+  .tl small{font-size:17px;margin-top:1px}
   .tl{border-radius:22px}
+}
+@media (orientation:landscape) and (max-height:300px){
+  body{padding-top:calc(env(safe-area-inset-top) + 6px);padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}
+  .g{grid-gap:6px}
+  .tl{padding:4px}
+  .tl .ti{width:24px;height:24px;margin-bottom:0}
+  .tl .tv2,.tl.w .tv2{font-size:38px;line-height:1}
+  .tl b{font-size:20px}
+  .tl small{font-size:14px;margin-top:0}
 }
 </style>
 </head>
@@ -93,7 +108,11 @@ try{ auth = JSON.parse(localStorage.getItem(AK)); }catch(e){}
 function setAuth(a){ auth = a; try{ if (a) localStorage.setItem(AK, JSON.stringify(a)); else localStorage.removeItem(AK); }catch(e){} }
 
 /* ---- reloj ---- */
-function tick(){ var d = new Date(); $("clock").innerHTML = "<span>" + ("0" + d.getHours()).slice(-2) + "</span><i>:</i><span>" + ("0" + d.getMinutes()).slice(-2) + "</span>";
+function fitClock(){ var c = $("tile-c"), w = c.clientWidth - 16, h = c.clientHeight - 16, two = window.innerWidth > window.innerHeight;
+  var f = two ? Math.min(h / 1.9, w / 1.25) : Math.min(h / 1.05, w / 2.75);
+  $("clock").style.fontSize = Math.max(40, Math.floor(f)) + "px"; }
+window.addEventListener("resize", fitClock); window.addEventListener("orientationchange", function(){ setTimeout(fitClock, 300); });
+function tick(){ var d = new Date(); fitClock(); $("clock").innerHTML = "<span>" + ("0" + d.getHours()).slice(-2) + "</span><i>:</i><span>" + ("0" + d.getMinutes()).slice(-2) + "</span>";
   }
 tick(); setInterval(tick, 10000);
 
