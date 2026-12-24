@@ -2826,7 +2826,7 @@ renderHome = function(){
   const agT = `<button class="tl ag" data-go="pla"><span class="ah">${d.toLocaleDateString("es-ES", {weekday:"long", day:"numeric"})}</span>${homeEv.evs.slice(0, 3).map(e => `<span class="ev"><em>${evWhen(e)}</em>${esc(e.summary || "")}</span>`).join("") || '<span class="ev" style="color:var(--muted)">Sin planes hoy ni mañana</span>'}</button>`;
   const eurT = `<button class="tl eur" data-go="cos"><span class="ti" style="color:#e0a400">${tsvg("eur")}</span><b>${c.mes != null ? eur(c.mes) : "—"}</b><small>luz de ${d.toLocaleDateString("es-ES", {month:"long"})}</small></button>`;
   $("hgA").innerHTML = `<div class="tl clk">${analogClock()}</div>${wxT}${casa}${o.ac_salon || ""}${o.ac_dormitorio || ""}${T("", "sun", "Buenos días", "Escena", 'data-scr="script.buenos_dias"')}`;
-  $("hgB").innerHTML = `${o.nt_salon || ""}${o.nt_dormitorio || ""}${T("", "door", "Adiós", "Apaga todo", 'data-scr="script.adios"')}${o.dh_dormitorio || ""}${o.dh_bano || ""}`;
+  $("hgB").innerHTML = `${o.nt_salon || ""}${o.nt_dormitorio || ""}${T("", "door", "Adiós", "Apaga todo", 'data-scr="script.adios"')}${o.dh_dormitorio || ""}${o.dh_bano || ""}${luzTile("light.luz_despacho", "Despacho")}${pecesTile()}`;
   syncMini();
 };
 /* la tele del Inicio: el último canal que viste, en directo y sin sonido */
