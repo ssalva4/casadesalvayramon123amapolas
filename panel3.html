@@ -5,7 +5,8 @@
 (function(){ var shown = 0; function show(m){ if (shown++ > 3) return; var d = document.createElement("div");
   d.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#d70015;color:#fff;font:13px -apple-system,sans-serif;padding:8px 12px;border-radius:10px;white-space:pre-wrap";
   d.textContent = "Error: " + m; (document.body || document.documentElement).appendChild(d); }
-  window.addEventListener("error", function(e){ show((e.message || "") + " · línea " + (e.lineno || "?") + ":" + (e.colno || "?")); });
+  window.addEventListener("error", function(e){ if (!e.lineno && /^Script error\.?$/.test(e.message || "")) return;   /* errores de fuera del panel (Safari, extensiones): sin línea, no se pueden arreglar aquí */
+    show((e.message || "") + " · línea " + (e.lineno || "?") + ":" + (e.colno || "?")); });
   window.addEventListener("unhandledrejection", function(e){ var r = e.reason; show("promesa: " + (r && (r.message || r)) ); });
 })();</script>
 
