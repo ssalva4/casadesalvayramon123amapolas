@@ -3717,5 +3717,16 @@ html.salonwx #wxfull{display:block;animation:wxin 1.2s ease}@keyframes wxin{from
 setInterval(() => { const b = document.querySelector('#home [data-lt="light.luz_despacho"]'); if (!b || b.dataset.on !== "1") return; const tm = hst("timer.despacho_apagado"); if (!tm || tm.state !== "active" || !tm.attributes.finishes_at) return;
   const left = Math.max(0, Date.parse(tm.attributes.finishes_at) - Date.now()), sm = b.querySelector("small"); if (sm) sm.textContent = `Se apaga en ${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`; }, 1000);
 </script>
+<script>
+/* Salvapantallas a pantalla completa (perro del salón, gato del dormitorio): el toque que lo quita no pulsa nada de lo que hay debajo */
+(function(){
+  const h = document.documentElement; let sw = false, tmo = 0;
+  const end = () => { clearTimeout(tmo); tmo = setTimeout(() => { sw = false; }, 450); };
+  const start = () => { if (!h.classList.contains("salonwx")) return; sw = true; clearTimeout(tmo); tmo = setTimeout(() => { sw = false; }, 4000); };
+  const block = e => { if (!sw) return; e.stopImmediatePropagation(); e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (e.type === "touchend" || e.type === "pointerup" || e.type === "mouseup") end(); };
+  ["touchstart", "pointerdown", "mousedown"].forEach(t => window.addEventListener(t, start, {capture: true, passive: true}));
+  ["touchend", "pointerup", "mouseup", "click"].forEach(t => window.addEventListener(t, block, {capture: true, passive: false}));
+})();
+</script>
 </body>
 </html>
